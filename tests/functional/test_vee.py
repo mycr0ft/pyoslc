@@ -10,7 +10,7 @@ Full chain under test:
                 -> manual link/unlink endpoints behave
 
 Requires sysmlpy importable (the sibling repo; installed editable in
-the dev venv like stepper). Skipped when absent.
+the dev venv like step242). Skipped when absent.
 """
 
 import json
@@ -29,8 +29,8 @@ from app.api.adapter.namespaces.step.vee import (  # noqa: E402
     VeeRegistry, get_vee_registry, set_vee_registry,
 )
 
-STEPPER_PROJECT = "/storage16/home/jfox/proj/stepper"
-NIST = os.path.join(STEPPER_PROJECT, "tests", "fixtures", "nist",
+STEP242_PROJECT = "/storage16/home/jfox/proj/step242"
+NIST = os.path.join(STEP242_PROJECT, "tests", "fixtures", "nist",
                     "nist_ctc_01_asme1_ap242-e1.stp")
 
 MODEL = """
@@ -144,7 +144,7 @@ class TestVeeEndpoints:
         CTC-01 product's title is 'NIST Test Case 1' — the model's
         leaf-named part realizes it."""
         if not os.path.exists(NIST):
-            pytest.skip("stepper fixtures not present")
+            pytest.skip("step242 fixtures not present")
         doc = to_interchange(loads(MODEL), stable_ids=True)
         qn_map = qn_registry(doc)
         resp = client.post("/oslc/step/vee", data=json.dumps({

@@ -1,16 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Seeder: load stepper's P1 structure output into the STEP repository.
+"""Seeder: load step242's P1 structure output into the STEP repository.
 
-Input shape is whatever ``stepper structure --format jsonld`` emits
+Input shape is whatever ``step242 structure --format jsonld`` emits
 (a ``@graph`` of products / product definitions / shape reps / the
-file resource with ``stepper:*`` properties and ``sysml:part`` links).
+file resource with ``step242:*`` properties and ``sysml:part`` links).
 
-Also accepted: stepper's Turtle output (parsed with rdflib first).
+Also accepted: step242's Turtle output (parsed with rdflib first).
+
+The project was called ``stepper`` until 2026-10-21. Artifacts produced
+before the rename carry the legacy ``stepper:*`` JSON-LD prefix, so both
+prefixes are read.
 
 Usage from the app factory or a test fixture::
 
     from app.api.adapter.namespaces.step.seeder import seed_from_step_file
-    seed_from_step_file("path/to/model.stp")   # requires stepper pkg
+    seed_from_step_file("path/to/model.stp")   # requires the step242 package
 """
 
 import json
@@ -24,7 +28,19 @@ from pyoslc.resources.domains.step import (
 
 logger = logging.getLogger(__name__)
 
-STEP_VOCAB = "https://github.com/mycr0ft/stepper/vocab#"
+STEP_VOCAB = "https://github.com/mycr0ft/step242/vocab#"
+
+# The JSON-LD property prefix changed with the 2026-10-21 rename. The new
+# prefix wins; the legacy one is still read so pre-rename artifacts load.
+_STEP_PREFIXES = ("step242:", "stepper:")
+
+
+def _prop(res, name, default=0):
+    """Read a prefixed property, honouring the legacy prefix too."""
+    for prefix in _STEP_PREFIXES:
+        if f"{prefix}{name}" in res:
+            return res[f"{prefix}{name}"]
+    return default
 
 
 def seed_from_jsonld(document, file_ref=None):
@@ -68,7 +84,7 @@ def seed_from_jsonld(document, file_ref=None):
             r = StepShapeRepresentation(
                 identifier=tail, title=res.get("dcterms:title", ""),
                 source_ref=res.get("dcterms:identifier", ""),
-                geometry_item_count=res.get("stepper:geometryItemCount", 0))
+                geometry_item_count=_prop(res, "geometryItemCount"))
             # kind is in the title prefix ("KIND #ref")
             title = r.title or ""
             if " " in title and not r.representation_kind:
@@ -80,7 +96,7 @@ def seed_from_jsonld(document, file_ref=None):
                 identifier=tail, title=res.get("dcterms:title", file_ref),
                 description=res.get("dcterms:description", ""),
                 schema_name=res.get("dcterms:description", ""),
-                product_count=res.get("stepper:productCount", 0),
+                product_count=_prop(res, "productCount"),
                 file_ref=file_ref or res.get("dcterms:identifier", ""))
             _upsert(r)
             created.append(r)
@@ -90,22 +106,22 @@ def seed_from_jsonld(document, file_ref=None):
 
 
 def seed_from_turtle(turtle_text, file_ref=None):
-    """Seed from stepper's Turtle output (parsed via rdflib)."""
+    """Seed from step242's Turtle output (parsed via rdflib)."""
     from rdflib import Graph, Namespace
     from rdflib.namespace import DCTERMS
 
-    STEPPER = Namespace(STEP_VOCAB)
+    STEP = Namespace(STEP_VOCAB)
     g = Graph().parse(data=turtle_text, format="turtle")
     repo = get_step_repository()
     created = []
 
     for cls, kind_uri, builder in (
-        (StepProduct, STEPPER.Product, lambda: StepProduct()),
-        (StepProductDefinition, STEPPER.ProductDefinition,
+        (StepProduct, STEP.Product, lambda: StepProduct()),
+        (StepProductDefinition, STEP.ProductDefinition,
          lambda: StepProductDefinition()),
-        (StepShapeRepresentation, STEPPER.ShapeRepresentation,
+        (StepShapeRepresentation, STEP.ShapeRepresentation,
          lambda: StepShapeRepresentation()),
-        (StepFile, STEPPER.StepFile, lambda: StepFile()),
+        (StepFile, STEP.StepFile, lambda: StepFile()),
     ):
         for s in g.subjects(None, kind_uri):
             r = builder()
@@ -114,17 +130,17 @@ def seed_from_turtle(turtle_text, file_ref=None):
                 (str(o) for o in g.objects(s, DCTERMS.identifier)),
                 str(s).rstrip("/").rsplit("/", 1)[-1])
             r.title = next((str(o) for o in g.objects(s, DCTERMS.title)), "")
-            for o in g.objects(s, STEPPER.sourceRef):
+            for o in g.objects(s, STEP.sourceRef):
                 r.source_ref = str(o)
-            for o in g.objects(s, STEPPER.shapeRepresentation):
+            for o in g.objects(s, STEP.shapeRepresentation):
                 r.add_shape_representation(str(o))
-            for o in g.objects(s, STEPPER.product):
+            for o in g.objects(s, STEP.product):
                 r.add_product(str(o))
-            for o in g.objects(s, STEPPER.geometryItemCount):
+            for o in g.objects(s, STEP.geometryItemCount):
                 r.geometry_item_count = int(o)
-            for o in g.objects(s, STEPPER.schemaName):
+            for o in g.objects(s, STEP.schemaName):
                 r.schema_name = str(o)
-            for o in g.objects(s, STEPPER.productCount):
+            for o in g.objects(s, STEP.productCount):
                 r.product_count = int(o)
             _upsert(r)
             created.append(r)
@@ -134,16 +150,16 @@ def seed_from_turtle(turtle_text, file_ref=None):
 
 
 def seed_from_step_file(stp_path):
-    """Full pipe: parse a .stp file with stepper and seed the repo.
+    """Full pipe: parse a .stp file with step242 and seed the repo.
 
-    Requires the ``stepper`` package importable (its P1 emitter).
+    Requires the ``step242`` package importable (its P1 emitter).
     """
     try:
-        from stepper.structure import extract_structure, to_oslc_jsonld
+        from step242.structure import extract_structure, to_oslc_jsonld
     except ImportError as e:
         raise RuntimeError(
-            "seeding from .stp requires the stepper package "
-            "(pip install stepper)") from e
+            "seeding from .stp requires the step242 package "
+            "(pip install step242)") from e
 
     s = extract_structure(stp_path, file_label=os.path.basename(stp_path))
     return seed_from_jsonld(to_oslc_jsonld(s), file_ref=stp_path)

@@ -2,7 +2,7 @@
 """OBP domain repository + seeder (Phase C item 3).
 
 The OBP repository mirrors the P2 step repository's lifecycle; the
-seeder consumes stepper's ``to_obp``/``to_obp_json`` (the verified
+seeder consumes step242's ``to_obp``/``to_obp_json`` (the verified
 MIM→-3001 mapping) and the Uuid_relationship adapter converts P3 Vee
 links into ISO/TS 10303-400's link vocabulary.
 """
@@ -95,15 +95,15 @@ def set_obp_router(router: Optional[OBPRouter]) -> None:
 
 
 def seed_from_step_file_obp(stp_path: str) -> List[OBPResourceNode]:
-    """Full pipe: .stp → stepper.bom.to_obp() → OBPResourceNode put.
+    """Full pipe: .stp → step242.bom.to_obp() → OBPResourceNode put.
 
     Idempotent: re-seeding the same file overwrites the same keys.
     """
     try:
-        from stepper.bom import to_obp
+        from step242.bom import to_obp
     except ImportError as e:
         raise RuntimeError(
-            "OBP seeding requires the stepper package (pip install stepper)") from e
+            "OBP seeding requires the step242 package (pip install step242)") from e
 
     model = to_obp(stp_path, file_label=os.path.basename(stp_path))
     router = get_obp_router()

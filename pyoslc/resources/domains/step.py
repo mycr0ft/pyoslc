@@ -7,8 +7,8 @@ sit at the ``oslc:Resource`` level (OSLC Core), typed by the STEP
 domain vocabulary, with cross-links back into the SysML world via
 ``oslc:link`` (P3's Vee join).
 
-The vocabulary lives at ``https://github.com/mycr0ft/stepper/vocab#``
-(same terms stepper's ``stepper structure`` emitter uses, so resources
+The vocabulary lives at ``https://github.com/mycr0ft/step242/vocab#``
+(same terms step242's ``step242 structure`` emitter uses, so resources
 loaded from P1 output round-trip cleanly).
 """
 
@@ -21,7 +21,7 @@ from pyoslc.vocabularies.core import OSLC
 
 OSLC_CORE = "http://open-services.net/ns/core#"
 
-STEP_VOCAB = "https://github.com/mycr0ft/stepper/vocab#"
+STEP_VOCAB = "https://github.com/mycr0ft/step242/vocab#"
 
 
 class StepResource(BaseResource):
@@ -285,7 +285,7 @@ class StepShapeRepresentation(StepResource):
 
 class StepFile(StepResource):
     """The P21 exchange file itself — provenance anchor: schema name,
-    product count, and the check-gate verdict when stepper has run."""
+    product count, and the check-gate verdict when step242 has run."""
 
     rdf_type = URIRef(STEP_VOCAB + "StepFile")
 

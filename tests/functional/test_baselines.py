@@ -5,7 +5,7 @@ Chain under test:
   create_baseline(BaselineInput(sysml_files, step_files))
     -> ArtifactStore pins source bytes by sha256
     -> derives the sysml interchange payload (stable_ids, needs
-       sysmlpy) and the stepper structure payload per .stp
+       sysmlpy) and the step242 structure payload per .stp
     -> snapshots the Vee link table
     -> manifest digest = immutable baseline id ('bl:<16 hex>')
   /oslc/step/baselines REST — list/create/get/verify
@@ -14,7 +14,7 @@ Immutability is the CONFIG-MGMT contract: re-creating identical
 content raises (same id already recorded); editing is rejected;
 integrity verification re-hashes the stored bytes.
 
-Requires sysmlpy + stepper importable (editable installs).
+Requires sysmlpy + step242 importable (editable installs).
 """
 
 import json
@@ -34,20 +34,20 @@ SYSML_DIR = f"{HOME}/proj/pyoslc/examples/saturn_v/sysml"
 import os as _os
 
 _NIST_CANDIDATES = (
-    _os.path.join(_os.path.dirname(__file__), "..", "..", "..", "stepper",
+    _os.path.join(_os.path.dirname(__file__), "..", "..", "..", "step242",
                   "tests", "fixtures", "nist", "nist_ctc_01_asme1_ap242-e1.stp"),
-    "/storage16/home/jfox/proj/stepper/tests/fixtures/nist/nist_ctc_01_asme1_ap242-e1.stp",
+    "/storage16/home/jfox/proj/step242/tests/fixtures/nist/nist_ctc_01_asme1_ap242-e1.stp",
 )
 NIST = next((p for p in _NIST_CANDIDATES if _os.path.exists(p)), None)
 pytestmark_missing_step = pytest.mark.skipif(NIST is None,
-    reason="no sibling stepper checkout with vendored NIST fixtures")
+    reason="no sibling step242 checkout with vendored NIST fixtures")
 
 if NIST is None:
-    pytest.skip("no sibling stepper checkout with vendored NIST fixtures",
+    pytest.skip("no sibling step242 checkout with vendored NIST fixtures",
                 allow_module_level=True)
 
 pytest.importorskip("sysmlpy")
-pytest.importorskip("stepper")
+pytest.importorskip("step242")
 
 
 @pytest.fixture

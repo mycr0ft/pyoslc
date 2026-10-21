@@ -171,14 +171,14 @@ class SysMLSpecification(ServiceResource):
 
 
 class StepSpecification(ServiceResource):
-    """STEP AP242 product-structure domain (P2 of the stepper × pyoslc
-    integration).  Resources are stepper-vocabulary-typed; the seeder
-    loads stepper's P1 output."""
+    """STEP AP242 product-structure domain (P2 of the step242 × pyoslc
+    integration).  Resources are step242-vocabulary-typed; the seeder
+    loads step242's P1 output."""
 
-    domain = 'https://github.com/mycr0ft/stepper/vocab#'
+    domain = 'https://github.com/mycr0ft/step242/vocab#'
     service_path = 'step'
 
-    STEP_BASE = 'https://github.com/mycr0ft/stepper/vocab#'
+    STEP_BASE = 'https://github.com/mycr0ft/step242/vocab#'
 
     @staticmethod
     def query_capability():

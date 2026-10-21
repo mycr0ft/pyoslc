@@ -13,7 +13,7 @@ once in the artifact store):
 * every `.stp` STEP file (sha256, size)
 * the SysML interchange payload (`to_interchange(stable_ids=True)`
   JSON text, with the QN registry) — the derived artifact
-* the stepper structure payload (OSLC JSON-LD from the .stp) — derived
+* the step242 structure payload (OSLC JSON-LD from the .stp) — derived
 * the Vee link table at baseline time (the registry snapshot)
 
 A baseline's integrity is verifiable: re-hash the stored artifacts
@@ -173,7 +173,7 @@ def create_baseline(inp: BaselineInput, *, include_payloads: bool = True) -> dic
     The id is the content digest of the recorded manifest (files +
     derived payloads + vee links): immutable by construction.
     """
-    from stepper.structure import extract_structure, to_oslc_jsonld
+    from step242.structure import extract_structure, to_oslc_jsonld
     from app.api.adapter.namespaces.step.vee import get_vee_registry
 
     store = get_artifact_store()
@@ -243,7 +243,7 @@ def create_baseline(inp: BaselineInput, *, include_payloads: bool = True) -> dic
                 })
             # -- Phase C item 3: the OBP (-3001) payload as the third derived artifact
             try:
-                from stepper.bom import to_obp, to_obp_json
+                from step242.bom import to_obp, to_obp_json
                 obp_payload = json.dumps(to_obp_json(to_obp(p)), sort_keys=True)
                 digest = store.put_text(obp_payload)
                 artifacts.append({

@@ -18,7 +18,7 @@ may optionally be expressed in the standard's own form
 (`Uuid_relationship`: uuid_1 + uuid_2 + role) instead of (or in
 addition to) the P3 qn/ref form.
 
-Data source: stepper's `stepper.bom.to_obp()` (P21 → OBP mapping,
+Data source: step242's `step242.bom.to_obp()` (P21 → OBP mapping,
 verified against the real -3001 BOM). OBP resources here are OSLC
 Core Resources typed by the OBP vocabulary; ids are
 `obp:<Class>#<step-ref>` — provenance-carrying by construction.
@@ -33,8 +33,8 @@ from pyoslc.vocabularies.core import OSLC
 
 OSLC_CORE = "http://open-services.net/ns/core#"
 
-OBP_VOCAB = "https://github.com/mycr0ft/stepper/vocab/obp#"
-UUID_VOCAB = "https://github.com/mycr0ft/stepper/vocab/uuid#"
+OBP_VOCAB = "https://github.com/mycr0ft/step242/vocab/obp#"
+UUID_VOCAB = "https://github.com/mycr0ft/step242/vocab/uuid#"
 
 
 class OBPResource(BaseResource):
@@ -109,7 +109,7 @@ class OBPResourceNode(OBPResource):
 
     @classmethod
     def from_obp_node(cls, node) -> "OBPResourceNode":
-        """Build from a stepper.bom.OBPNode."""
+        """Build from a step242.bom.OBPNode."""
         r = cls(identifier=node.step_ref.lstrip("#"),
                 title=node.name or node.obp_class,
                 obp_class=node.obp_class,

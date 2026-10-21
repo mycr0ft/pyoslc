@@ -2571,7 +2571,7 @@ def build_sysml_port_usage_shape(base_uri):
     return shape
 
 
-STEP_NS = 'https://github.com/mycr0ft/stepper/vocab#'
+STEP_NS = 'https://github.com/mycr0ft/step242/vocab#'
 
 
 def _step_common_properties(shape):

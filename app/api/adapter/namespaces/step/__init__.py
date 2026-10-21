@@ -9,7 +9,7 @@ Endpoints (under /oslc/step/...):
     ... same for productDefinition, shapeRepresentation, file
     GET/POST /vee            P3 Vee-link registry (identity edges)
 
-The seeder (seeder.py) loads stepper's P1 output (JSON-LD) at startup.
+The seeder (seeder.py) loads step242's P1 output (JSON-LD) at startup.
 """
 
 from flask import jsonify, request

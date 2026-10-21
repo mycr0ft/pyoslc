@@ -2,7 +2,7 @@
 """Functional tests for the P2 STEP domain adapter.
 
 Chain under test (the P2 contract):
-  stepper structure emitter (P1)
+  step242 structure emitter (P1)
     -> seed_from_jsonld / seed_from_step_file
        -> InMemoryStepRepository
           -> REST endpoints /oslc/step/...
@@ -29,11 +29,11 @@ from pyoslc.resources.domains.step import (
     StepProduct, StepProductDefinition, StepShapeRepresentation, StepFile,
 )
 
-STEPPER = Namespace("https://github.com/mycr0ft/stepper/vocab#")
+STEP242 = Namespace("https://github.com/mycr0ft/step242/vocab#")
 
-STEPPER_PROJECT = "/storage16/home/jfox/proj/stepper"
+STEP242_PROJECT = "/storage16/home/jfox/proj/step242"
 NIST_CTC01 = os.path.join(
-    STEPPER_PROJECT, "tests", "fixtures", "nist",
+    STEP242_PROJECT, "tests", "fixtures", "nist",
     "nist_ctc_01_asme1_ap242-e1.stp")
 
 
@@ -103,7 +103,7 @@ class TestEndpoints:
         assert doc, "JSON-LD body must be non-empty"
         nodes = doc if isinstance(doc, list) else [doc]
         assert any("step:Product" in str(n.get("@type", []))
-                   or "stepper/vocab#Product" in str(n.get("@type", []))
+                   or "step242/vocab#Product" in str(n.get("@type", []))
                    for n in nodes), nodes
 
     def test_product_list_turtle(self, client, step_repo, seeded):
@@ -111,7 +111,7 @@ class TestEndpoints:
                           headers={"Accept": "text/turtle"})
         assert resp.status_code == 200
         g = Graph().parse(data=resp.data, format="turtle")
-        types = list(g.subjects(RDF.type, STEPPER.Product))
+        types = list(g.subjects(RDF.type, STEP242.Product))
         assert types, "at least one step:Product in the response"
 
     def test_product_item(self, client, step_repo, seeded):
@@ -121,7 +121,7 @@ class TestEndpoints:
                           headers={"Accept": "text/turtle"})
         assert resp.status_code == 200
         g = Graph().parse(data=resp.data, format="turtle")
-        assert list(g.subjects(RDF.type, STEPPER.Product))
+        assert list(g.subjects(RDF.type, STEP242.Product))
 
     def test_product_item_404(self, client, step_repo, seeded):
         resp = client.get("/oslc/step/product/nope",
@@ -135,7 +135,7 @@ class TestEndpoints:
                           headers={"Accept": "text/turtle"})
         assert resp.status_code == 200
         g = Graph().parse(data=resp.data, format="turtle")
-        assert list(g.subjects(RDF.type, STEPPER.ShapeRepresentation))
+        assert list(g.subjects(RDF.type, STEP242.ShapeRepresentation))
 
     def test_creation_factory_json_post(self, client, step_repo, seeded):
         payload = {

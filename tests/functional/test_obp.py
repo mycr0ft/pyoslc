@@ -4,7 +4,7 @@ uuid relationship endpoints.
 
 Full chain under test:
   .stp file
-    -> stepper.bom.to_obp()  (the verified MIM → -3001 mapping)
+    -> step242.bom.to_obp()  (the verified MIM → -3001 mapping)
        -> seed_from_step_file_obp()  → OBPResourceNode in OBPRouter
           -> GET /oslc/step/obp           (the OBP view, JSON)
           -> GET /oslc/step/obp/Part#4374 (one node)
@@ -21,7 +21,7 @@ import os
 
 import pytest
 
-stepper = pytest.importorskip("stepper")
+step242 = pytest.importorskip("step242")
 
 from app.api.adapter.namespaces.step.obp import (  # noqa: E402
     OBPRouter, get_obp_router, seed_from_step_file_obp,
@@ -37,8 +37,8 @@ from pyoslc.resources.domains.obp import (  # noqa: E402
     OBPResourceNode, UuidRelationshipResource,
 )
 
-STEPPER_PROJECT = "/storage16/home/jfox/proj/stepper"
-NIST = os.path.join(STEPPER_PROJECT, "tests", "fixtures", "nist",
+STEP242_PROJECT = "/storage16/home/jfox/proj/step242"
+NIST = os.path.join(STEP242_PROJECT, "tests", "fixtures", "nist",
                     "nist_ctc_01_asme1_ap242-e1.stp")
 
 
@@ -66,7 +66,7 @@ def obp_seeded(obp):
 class TestOBPSeeder:
     def test_seed_creates_obp_nodes(self, obp_seeded):
         if not os.path.exists(NIST):
-            pytest.skip("stepper fixtures not present")
+            pytest.skip("step242 fixtures not present")
         classes = {n.obp_class for n in obp_seeded.nodes()}
         assert "Part" in classes
         assert "PartVersion" in classes
@@ -75,20 +75,20 @@ class TestOBPSeeder:
 
     def test_seed_is_idempotent(self, obp_seeded):
         if not os.path.exists(NIST):
-            pytest.skip("stepper fixtures not present")
+            pytest.skip("step242 fixtures not present")
         before = len(obp_seeded)
         seed_from_step_file_obp(NIST)
         assert len(obp_seeded) == before   # same keys overwritten, not duplicated
 
     def test_provenance_preserved(self, obp_seeded):
         if not os.path.exists(NIST):
-            pytest.skip("stepper fixtures not present")
+            pytest.skip("step242 fixtures not present")
         parts = obp_seeded.nodes("Part")
         assert parts and parts[0].step_ref.startswith("#")
 
     def test_obp_refs_carried(self, obp_seeded):
         if not os.path.exists(NIST):
-            pytest.skip("stepper fixtures not present")
+            pytest.skip("step242 fixtures not present")
         view = obp_seeded.nodes("IndividualPartView")[0]
         assert any(r.startswith("obp:PartVersion#") for r in view.obp_refs)
         assert any("GeometricModel" in r for r in view.obp_refs)
@@ -102,7 +102,7 @@ class TestOBPEndpoints:
 
     def test_obp_list_seeded(self, client, obp_seeded):
         if not os.path.exists(NIST):
-            pytest.skip("stepper fixtures not present")
+            pytest.skip("step242 fixtures not present")
         resp = client.get("/oslc/step/obp")
         assert resp.status_code == 200
         assert resp.json["count"] == len(obp_seeded)
@@ -111,7 +111,7 @@ class TestOBPEndpoints:
 
     def test_obp_class_filter(self, client, obp_seeded):
         if not os.path.exists(NIST):
-            pytest.skip("stepper fixtures not present")
+            pytest.skip("step242 fixtures not present")
         resp = client.get("/oslc/step/obp?class=Part")
         assert resp.status_code == 200
         assert all(n["@type"] == "Part" for n in resp.json["obp_nodes"])
@@ -119,7 +119,7 @@ class TestOBPEndpoints:
 
     def test_obp_item(self, client, obp_seeded):
         if not os.path.exists(NIST):
-            pytest.skip("stepper fixtures not present")
+            pytest.skip("step242 fixtures not present")
         part = obp_seeded.nodes("Part")[0]
         resp = client.get(f"/oslc/step/obp/Part__{part.identifier}")
         assert resp.status_code == 200
@@ -182,7 +182,7 @@ class TestUuidRelationships:
         turtle = g.serialize(format="turtle")
         assert "ns1:UuidRelationship" in turtle
         # role is a RESOURCE (ns1:role <...#role/realizes>), not a literal
-        assert "<https://github.com/mycr0ft/stepper/vocab/uuid#role/realizes>" in turtle
+        assert "<https://github.com/mycr0ft/step242/vocab/uuid#role/realizes>" in turtle
         assert "sysml:a1" in turtle
 
 
@@ -196,7 +196,7 @@ class TestBaselineOBPArtifact:
             InMemoryArtifactStore, set_baseline_store, InMemoryBaselineStore,
         )
         if not os.path.exists(NIST):
-            pytest.skip("stepper fixtures not present")
+            pytest.skip("step242 fixtures not present")
         set_artifact_store(InMemoryArtifactStore())
         set_baseline_store(InMemoryBaselineStore())
         try:

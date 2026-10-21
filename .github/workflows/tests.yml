@@ -1,6 +1,6 @@
 # pyoslc adapter tests — run the functional/unit suite on every push.
 #
-# The suite needs the stepper package (P2 STEP-domain seeder imports it
+# The suite needs the step242 package (P2 STEP-domain seeder imports it
 # for the seed_from_step_file tests); installed from the sibling repo
 # checkout. requirements.txt is reference-only (see pyproject.toml).
 
@@ -29,8 +29,8 @@ jobs:
           pip install -e .
           pip install pytest
 
-      - name: Install stepper (sibling project, P2 seeder dep)
-        run: pip install git+https://github.com/mycr0ft/stepper.git
+      - name: Install step242 (sibling project, P2 seeder dep)
+        run: pip install git+https://github.com/mycr0ft/step242.git
 
       - name: Run tests
         run: pytest tests/ -q --tb=short

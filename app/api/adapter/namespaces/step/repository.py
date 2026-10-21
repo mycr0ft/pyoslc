@@ -39,7 +39,7 @@ class StepRepository(ABC):
 
 
 class InMemoryStepRepository(StepRepository):
-    """Process-local store; the seeder loads stepper's P1 output at
+    """Process-local store; the seeder loads step242's P1 output at
     startup. Same lifecycle guarantees as the SysML in-memory repo."""
 
     def __init__(self, title="step-in-memory"):
