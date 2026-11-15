@@ -21,6 +21,21 @@ except ImportError:
     sys.exit(1)
 
 
+def _children(elem):
+    """Child elements, tolerating types that are not iterable.
+
+    `for child in elem` raised TypeError on e.g. Binding, which aborted the whole
+    walk and silently truncated the collected set.
+    """
+    kids = getattr(elem, "children", None)
+    if kids is not None:
+        return list(kids)
+    try:
+        return list(elem)
+    except TypeError:
+        return []
+
+
 def _first_line(dump_str):
     """Get just the declaration line (first line, up to { or ;)."""
     if not dump_str:
@@ -121,7 +136,7 @@ def convert_element(elem, parent_qualified_name, seen_ids):
     if cls_name == 'Package':
         entry['type'] = 'SysMLPackage'
         owned = []
-        for child in elem:
+        for child in _children(elem):
             child_id = _child_identifier(child, qname)
             if child_id:
                 owned.append(child_id)
@@ -264,8 +279,88 @@ def collect_all_entries(elem, parent_qname, seen_ids, all_entries):
     else:
         child_qname = parent_qname
 
-    for child in elem:
+    for child in _children(elem):
         collect_all_entries(child, child_qname, seen_ids, all_entries)
+
+
+_REL_KINDS = {
+    'Connection': 'connection',
+    'Allocation': 'allocation',
+    'Dependency': 'dependency',
+    'Binding': 'binding',
+    'Verify': 'verify',
+    'Transition': 'transition',
+    'Succession': 'succession',
+    'Flow': 'flow',
+}
+
+# "connect a to b" / "from a to b" / "bind a = b" / "allocate a to b"
+_END_RE = (
+    re.compile(r'\bconnect\s+([^\s;]+)\s+to\s+([^\s;]+)'),
+    re.compile(r'\bfrom\s+([^\s;]+)\s+to\s+([^\s;]+)'),
+    re.compile(r'\bbind\s+([^\s;=]+)\s*=\s*([^\s;]+)'),
+    re.compile(r'\ballocate\s+([^\s;]+)\s+to\s+([^\s;]+)'),
+)
+
+
+def _resolve(name, name_map):
+    """Map an endpoint name written in the model to a resource identifier."""
+    if not name:
+        return None
+    n = name.strip().strip("'")
+    for key in (n, n.split('::')[-1], n.split('.')[-1], n.split(':')[-1]):
+        if key in name_map:
+            return name_map[key]
+    return None
+
+
+def collect_relationships(elem, parent_qname, name_map, out, skipped):
+    """Emit one SysMLRelationship per relationship-bearing element.
+
+    The OSLC SysML domain models a relationship as a resource rather than as a
+    property of an element, so a relationship element becomes its own entry with
+    source and target resolved to the resources it joins. Endpoints that do not
+    resolve are recorded as skipped rather than emitted as dangling references.
+    """
+    cls = type(elem).__name__
+    kind = _REL_KINDS.get(cls)
+    if kind:
+        name = getattr(elem, 'name', None) or ''
+        g = getattr(elem, 'grammar', None)
+        dump_str = ''
+        if g and hasattr(g, 'dump'):
+            try:
+                dump_str = g.dump()
+            except Exception:
+                pass
+        src = tgt = None
+        for rx in _END_RE:
+            m = rx.search(dump_str)
+            if m:
+                src, tgt = m.group(1), m.group(2)
+                break
+        src_id, tgt_id = _resolve(src, name_map), _resolve(tgt, name_map)
+        stem = (parent_qname + '::' + name) if (parent_qname and name) else (name or 'anon')
+        identifier = 'rel-' + stem.replace('::', '-').replace("'", '').replace(' ', '_')
+        entry = {
+            'identifier': identifier,
+            'title': (name or f'({kind} relationship)').strip("'"),
+            'element_id': identifier,
+            'declared_name': (name or '').strip("'"),
+            'name': (name or '').strip("'"),
+            'qualified_name': stem,
+            'type': 'SysMLRelationship',
+            'relationship_kind': kind,
+            'source': [src_id] if src_id else [],
+            'target': [tgt_id] if tgt_id else [],
+            'is_implied': False,
+        }
+        if not (src_id and tgt_id):
+            skipped.append((identifier, src, tgt))
+        out.append(entry)
+
+    for child in _children(elem):
+        collect_relationships(child, parent_qname, name_map, out, skipped)
 
 
 def convert_sysml_to_oslc(sysml_dir, output_path):
@@ -286,6 +381,30 @@ def convert_sysml_to_oslc(sysml_dir, output_path):
             collect_all_entries(model, '', seen_ids, all_entries)
         except Exception as e:
             print(f'  WARNING: Could not parse {fname}: {e}', file=sys.stderr)
+
+    # second pass: relationships, whose endpoints are named, so they can only be
+    # resolved once every element identifier exists
+    name_map = {}
+    for e in all_entries:
+        for key in (e.get('declared_name'), e.get('name'), e.get('qualified_name')):
+            if key:
+                name_map.setdefault(key.strip("'"), e['identifier'])
+                name_map.setdefault(key.split('::')[-1].strip("'"), e['identifier'])
+    rels, skipped = [], []
+    for fpath in files:
+        try:
+            with open(fpath, 'r') as f:
+                model = loads(f.read())
+            collect_relationships(model, '', name_map, rels, skipped)
+        except Exception as e:
+            print(f'  WARNING: relationships not collected from {os.path.basename(fpath)}: {e}',
+                  file=sys.stderr)
+    rel_ids = {r['identifier'] for r in all_entries}
+    rels = [r for r in rels if r['identifier'] not in rel_ids]
+    all_entries.extend(rels)
+    resolved = sum(1 for r in rels if r['source'] and r['target'])
+    print(f'  Generated {len(rels)} relationships ({resolved} with both endpoints resolved, '
+          f'{len(skipped)} skipped)', file=sys.stderr)
 
     with open(output_path, 'w', encoding='utf-8') as f:
         json.dump(all_entries, f, indent=2, ensure_ascii=False)
