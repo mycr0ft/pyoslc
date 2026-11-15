@@ -156,17 +156,17 @@ def convert_element(elem, parent_qualified_name, seen_ids):
         owned_attrs = []
         owned_ports = []
 
-        for child in getattr(elem, 'parts', []):
+        for child in (getattr(elem, 'parts', None) or []):
             child_id = _child_identifier(child, qname)
             if child_id:
                 owned_parts.append(child_id)
 
-        for child in getattr(elem, 'attributes', []):
+        for child in (getattr(elem, 'attributes', None) or []):
             child_id = _child_identifier(child, qname)
             if child_id:
                 owned_attrs.append(child_id)
 
-        for child in getattr(elem, 'ports', []):
+        for child in (getattr(elem, 'ports', None) or []):
             child_id = _child_identifier(child, qname)
             if child_id:
                 owned_ports.append(child_id)
