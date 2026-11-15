@@ -1,3 +1,4 @@
+from pathlib import Path
 # -*- coding: utf-8 -*-
 """P4 functional tests: Vee baselines (OSLC Config Management).
 
@@ -36,7 +37,7 @@ import os as _os
 _NIST_CANDIDATES = (
     _os.path.join(_os.path.dirname(__file__), "..", "..", "..", "step242",
                   "tests", "fixtures", "nist", "nist_ctc_01_asme1_ap242-e1.stp"),
-    "/storage16/home/jfox/proj/step242/tests/fixtures/nist/nist_ctc_01_asme1_ap242-e1.stp",
+    str(Path(__file__).resolve().parents[3] / "step242" / "tests" / "fixtures" / "nist" / "nist_ctc_01_asme1_ap242-e1.stp"),
 )
 NIST = next((p for p in _NIST_CANDIDATES if _os.path.exists(p)), None)
 pytestmark_missing_step = pytest.mark.skipif(NIST is None,

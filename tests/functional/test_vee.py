@@ -15,6 +15,7 @@ the dev venv like step242). Skipped when absent.
 
 import json
 import os
+from pathlib import Path
 
 import pytest
 
@@ -29,7 +30,10 @@ from app.api.adapter.namespaces.step.vee import (  # noqa: E402
     VeeRegistry, get_vee_registry, set_vee_registry,
 )
 
-STEP242_PROJECT = "/storage16/home/jfox/proj/step242"
+# The sibling step242 checkout, resolved relative to THIS repo rather than a
+# baked-in absolute path: a machine-specific path makes the functional suite
+# pass on the machine that wrote it and error everywhere else.
+STEP242_PROJECT = str(Path(__file__).resolve().parents[3] / "step242")
 NIST = os.path.join(STEP242_PROJECT, "tests", "fixtures", "nist",
                     "nist_ctc_01_asme1_ap242-e1.stp")
 

@@ -14,6 +14,7 @@ Provider: the catalog must advertise the Step-1 provider
 
 import json
 import os
+from pathlib import Path
 
 import pytest
 from rdflib import Graph, Namespace, RDF
@@ -31,7 +32,10 @@ from pyoslc.resources.domains.step import (
 
 STEP242 = Namespace("https://github.com/mycr0ft/step242/vocab#")
 
-STEP242_PROJECT = "/storage16/home/jfox/proj/step242"
+# The sibling step242 checkout, resolved relative to THIS repo rather than a
+# baked-in absolute path: a machine-specific path makes the functional suite
+# pass on the machine that wrote it and error everywhere else.
+STEP242_PROJECT = str(Path(__file__).resolve().parents[3] / "step242")
 NIST_CTC01 = os.path.join(
     STEP242_PROJECT, "tests", "fixtures", "nist",
     "nist_ctc_01_asme1_ap242-e1.stp")
