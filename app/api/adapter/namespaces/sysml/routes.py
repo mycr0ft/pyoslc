@@ -221,6 +221,8 @@ from pyoslc.resources.domains.sysml import (
     SysMLConnectorAsUsage,
     SysMLSuccessionAsUsage,
     SysMLBindingConnectorAsUsage,
+    SysMLNamespace,
+    SysMLType,
 )
 
 logger = logging.getLogger(__name__)
@@ -291,6 +293,14 @@ _PATH_TYPE_MAP = {
     'connectorAsUsage': SysMLConnectorAsUsage,
     'successionAsUsage': SysMLSuccessionAsUsage,
     'bindingConnectorAsUsage': SysMLBindingConnectorAsUsage,
+    # had resource classes and a seeder entry but no route (see docs/technical-debt.md item 6)
+    'namespace': SysMLNamespace,
+    'type': SysMLType,
+    # SysML v2.0 renamed these; the draft names remain as aliases on the old paths
+    'flowConnectionDefinition': SysMLFlowDefinition,
+    'flowConnectionUsage': SysMLFlowUsage,
+    'viewRenderingDefinition': SysMLRenderingDefinition,
+    'viewRenderingUsage': SysMLRenderingUsage,
 }
 
 
@@ -2128,6 +2138,38 @@ class SysMLBindingConnectorAsUsageList(Resource):
 
 
 class SysMLBindingConnectorAsUsageItem(Resource):
+
+    def get(self, id):
+        return _item_get(self, id)
+
+    def delete(self, id):
+        return _item_delete(self, id)
+
+
+class SysMLNamespaceList(Resource):
+
+    @api.response(200, 'The RDF formatted response of SysML namespaces')
+    def get(self):
+        return _list_get(self)
+
+
+class SysMLNamespaceItem(Resource):
+
+    def get(self, id):
+        return _item_get(self, id)
+
+    def delete(self, id):
+        return _item_delete(self, id)
+
+
+class SysMLTypeList(Resource):
+
+    @api.response(200, 'The RDF formatted response of SysML types')
+    def get(self):
+        return _list_get(self)
+
+
+class SysMLTypeItem(Resource):
 
     def get(self, id):
         return _item_get(self, id)

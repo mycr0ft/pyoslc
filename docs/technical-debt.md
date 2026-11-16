@@ -12,11 +12,16 @@ classes as the universe of definition/usage types.
 
 | Layer | Count | Note |
 |---|---|---|
-| Resource kinds routed | 65 | 130 route classes, `List` + `Item` per kind |
-| Definition/usage types routed | 46 of 74 | 62% of the metamodel's definition/usage types |
-| Classes the seeder can populate | 23 | 31% — **the real ingest limit** |
-| Resource classes defined | 66 | 2 unrouted: `SysMLNamespace`, `SysMLType` |
-| Vocabulary terms | 528 | 523 unique; 5 duplicated |
+| Resource kinds routed | 67 | path entries 71 (4 are v2.0 aliases); `List` + `Item` per class |
+| Definition/usage types routed | 46 of 74 | 62%; unchanged — see item 1 |
+| Classes the seeder can populate | 71 | all 67 resource classes plus 4 v2.0 alias names |
+| Resource classes defined | 67 | all routed (Namespace and Type were the last two) |
+| Vocabulary terms | 529 | all unique |
+
+Two counts look wrong until you know the hierarchy: `/oslc/sysml/namespace` returns every
+resource (142 in the Saturn V seed) and `/oslc/sysml/type` almost every one (138), because
+`Namespace` is a supertype of every element and `Type` of everything below it. The filter
+is `isinstance`, so the collections are large by construction, not by leak.
 
 HTTP verbs: every routed kind supports collection `GET`/`POST` and item `GET`/`DELETE`;
 only `element` and `relationship` accept `PUT`. That is a deliberate-looking append-only
@@ -47,13 +52,16 @@ problem against `ViewRendering*`. A v2 model's flows are therefore served under 
 specification no longer uses, which is worse than serving nothing: the response looks
 correct.
 
-### Routing is wider than ingest
+### Routing and ingest now agree (was: routing wider than ingest)
 
-The seeder's type map has 23 entries. A model element of an unrouted or unseeded kind
-falls back to `Usage` or `Element`: the resource exists, answers queries, and has lost its
-specific type. This is why the vehicle fixture converts to 51 resources with no
-`ActionUsage` among them, despite actions being routed. Anyone judging coverage from the
-route table alone will overstate it.
+The seeder's type map had 23 entries against 65 routed kinds, and a model element of an
+unseeded kind fell back to `Usage` or `Element`: the resource existed, answered queries,
+and had lost its specific type. That is why the vehicle fixture converted to 51 resources
+with no `ActionUsage` among them despite actions being routed.
+
+**Fixed 2026-11-15:** the map now carries all 67 resource classes plus the 4 v2.0 alias
+names (71 entries). The remaining coverage question is no longer the ingest path but the
+28 definition/usage types that have no resource class at all.
 
 ### Also unmodelled: the KerML layer
 
@@ -64,25 +72,36 @@ interface; it is not stated anywhere, so it reads as an oversight.
 
 ### Ranked work items
 
-Each with the acceptance check that says it is done.
+Each with the acceptance check that says it is done. Status as of 2026-11-15.
 
 1. **Rename flow and rendering kinds to the v2.0 names** (`FlowConnection*`,
    `ViewRendering*`), keeping the old paths as aliases. Acceptance: a model with flows
    round-trips with the v2.0 type names; old paths still answer.
+   **PARTIAL.** The paths now exist and both answer
+   (`/flowConnectionDefinition`, `/flowConnectionUsage`, `/viewRenderingDefinition`,
+   `/viewRenderingUsage`), vocab terms added (`FlowConnection*`, `ViewRendering*`,
+   `SuccessionFlowConnection*`), and the seeder accepts the v2.0 type names. What remains
+   is canonicality: they alias onto `SysMLFlowDefinition` / `SysMLRenderingDefinition`, so
+   `rdf:type` still emits the draft term. Fixing that means new resource classes and a
+   migration note for clients reading the type.
 2. **`MetadataDefinition` / `MetadataUsage`**: resource class, route entry, seeder
    mapping, vocabulary term already present. Acceptance: a model with metadata usages
-   seeds and serves them as metadata, not as generic `Usage`.
+   seeds and serves them as metadata, not as generic `Usage`. **OPEN — next.**
 3. **`TransitionUsage` / `TargetTransitionUsage`.** Acceptance: a state machine's
    transitions appear as relationships with source and target.
 4. **`SatisfyRequirementUsage` / `VerifyRequirementUsage` /
    `RequirementConstraintUsage`.** Acceptance: a satisfy relationship resolves to the
    requirement and the element that satisfies it.
 5. **`IndividualDefinition` / `IndividualUsage` / `PortionUsage`.**
-6. **Route `Namespace` and `Type`** — the classes already exist, so this is a map entry.
+6. ~~**Route `Namespace` and `Type`**~~ — **DONE.** Two route classes each (list GET, item
+   GET/DELETE), path-map entries, registration. POST withheld: no request model exists,
+   and inventing one would be debt of a different kind. Note the collections are large by
+   construction (Namespace is a supertype of everything).
 7. **`PUT` on all kinds, or document append-only as the contract.** Acceptance: either
    the verb matrix is uniform, or the README says why it is not.
-8. **De-duplicate the 5 vocabulary terms** (`StateUsage`, `FlowUsage`,
-   `ownedEnumeration`, `stateDefinition`, `viewDefinition`).
+8. ~~**De-duplicate the 5 vocabulary terms**~~ — **DONE.** `StateUsage`, `FlowUsage`,
+   `ownedEnumeration`, `stateDefinition`, `viewDefinition` each appeared twice; 528 terms
+   became 523 unique, then 529 with the v2.0 additions. All 529 unique.
 
 ### Reproduction
 

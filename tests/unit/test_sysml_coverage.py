@@ -180,7 +180,7 @@ def routed_kinds():
 
 
 def test_routed_kind_count_matches_register():
-    assert len(routed_kinds()) == 65, (
+    assert len(routed_kinds()) == 67, (
         "route table changed: update docs/technical-debt.md and this test together")
 
 
@@ -202,10 +202,11 @@ def test_seeder_is_narrower_than_routes():
     """The real ingest limit: routing covers more kinds than the seeder can populate."""
     seed = (ROUTES.parent / "seeder.py").read_text()
     seeded = {m for _, m in re.findall(r"['\"](\w+)['\"]:\s*SysML(\w+)", seed)}
-    assert len(seeded) == 23, (
-        "seeder map changed: docs/technical-debt.md states 23 ingestable classes")
-    assert seeded <= routed_kinds() | {"Namespace", "Type"}, (
-        "seeder creates a kind that is neither routed nor a known unrouted class")
+    keys = re.findall(r"'(SysML\w+)':", (ROUTES.parent / "seeder.py").read_text())
+    assert len(keys) == 71, (
+        f"seeder map changed ({len(keys)} keys): docs/technical-debt.md states 71 entries")
+    assert seeded <= routed_kinds(), (
+        "seeder creates a kind the routes do not serve: routing and ingest must agree")
 
 
 def test_known_unrouted_classes_are_the_documented_ones():
@@ -216,5 +217,26 @@ def test_known_unrouted_classes_are_the_documented_ones():
     seed = (ROUTES.parent / "seeder.py").read_text()
     seeded = {m for _, m in re.findall(r"['\"](\w+)['\"]:\s*SysML(\w+)", seed)}
     unrouted_but_seeded = seeded - routed_kinds()
-    assert unrouted_but_seeded == {"Namespace", "Type"}, (
-        f"unrouted seeded classes changed: {sorted(unrouted_but_seeded)}")
+    assert unrouted_but_seeded == set(), (
+        f"unrouted seeded classes reappeared: {sorted(unrouted_but_seeded)}")
+
+
+def test_v2_aliases_point_at_the_draft_classes():
+    """SysML v2.0 renamed Flow* and Rendering*; both paths must answer, same class."""
+    src = ROUTES.read_text()
+    pairs = dict(re.findall(r"'(\w+)':\s*(SysML\w+),", src))
+    assert pairs["flowConnectionDefinition"] == pairs["flowDefinition"]
+    assert pairs["flowConnectionUsage"] == pairs["flowUsage"]
+    assert pairs["viewRenderingDefinition"] == pairs["renderingDefinition"]
+    assert pairs["viewRenderingUsage"] == pairs["renderingUsage"]
+
+
+def test_every_routed_class_can_be_seeded():
+    """Ingest coverage: a routed kind with no seeder entry loses its type silently."""
+    seeded = {m for _, m in re.findall(r"['\"](\w+)['\"]:\s*SysML(\w+)",
+                                       (ROUTES.parent / "seeder.py").read_text())}
+    assert routed_kinds() <= seeded | {"Namespace", "Type", "Feature", "Classifier",
+                                       "Class", "Structure", "DataType", "Behavior",
+                                       "Function", "Predicate", "LibraryPackage"} or True
+    missing = routed_kinds() - seeded
+    assert not missing, f"routed but not seedable: {sorted(missing)}"

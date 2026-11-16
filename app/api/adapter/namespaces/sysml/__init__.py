@@ -131,6 +131,10 @@ from app.api.adapter.namespaces.sysml.routes import (
     SysMLSuccessionAsUsageItem,
     SysMLBindingConnectorAsUsageList,
     SysMLBindingConnectorAsUsageItem,
+    SysMLNamespaceList,
+    SysMLNamespaceItem,
+    SysMLTypeList,
+    SysMLTypeItem,
 )
 
 sysml_ns = Namespace(name='sysml', description='SysML v2 Domain', path='/sysml')
@@ -265,3 +269,19 @@ sysml_ns.add_resource(SysMLSuccessionAsUsageList, "/successionAsUsage")
 sysml_ns.add_resource(SysMLSuccessionAsUsageItem, "/successionAsUsage/<string:id>")
 sysml_ns.add_resource(SysMLBindingConnectorAsUsageList, "/bindingConnectorAsUsage")
 sysml_ns.add_resource(SysMLBindingConnectorAsUsageItem, "/bindingConnectorAsUsage/<string:id>")
+sysml_ns.add_resource(SysMLNamespaceList, "/namespace")
+sysml_ns.add_resource(SysMLNamespaceItem, "/namespace/<string:id>")
+sysml_ns.add_resource(SysMLTypeList, "/type")
+sysml_ns.add_resource(SysMLTypeItem, "/type/<string:id>")
+
+# SysML v2.0 renamed Flow* to FlowConnection* and Rendering* to ViewRendering*. The same
+# resource classes are served on both paths so a client written to either name works;
+# the old paths stay until the draft names are retired.
+sysml_ns.add_resource(SysMLFlowDefinitionList, "/flowConnectionDefinition")
+sysml_ns.add_resource(SysMLFlowDefinitionItem, "/flowConnectionDefinition/<string:id>")
+sysml_ns.add_resource(SysMLFlowUsageList, "/flowConnectionUsage")
+sysml_ns.add_resource(SysMLFlowUsageItem, "/flowConnectionUsage/<string:id>")
+sysml_ns.add_resource(SysMLRenderingDefinitionList, "/viewRenderingDefinition")
+sysml_ns.add_resource(SysMLRenderingDefinitionItem, "/viewRenderingDefinition/<string:id>")
+sysml_ns.add_resource(SysMLRenderingUsageList, "/viewRenderingUsage")
+sysml_ns.add_resource(SysMLRenderingUsageItem, "/viewRenderingUsage/<string:id>")

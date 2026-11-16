@@ -105,8 +105,12 @@ OSLC_SYSML = ClosedNamespace(
         "BindingConnector", "BindingConnectorAsUsage",
         "ConjugatedPortDefinition",
 
+        # Classes - v2.0 renames (the draft names Flow* / Rendering* remain as aliases)
+        "FlowConnectionDefinition", "FlowConnectionUsage",
+        "SuccessionFlowConnectionDefinition", "SuccessionFlowConnectionUsage",
+        "ViewRenderingDefinition", "ViewRenderingUsage",
+
         # Classes - Misc
-        "FlowUsage", "StateUsage",
 
         # Properties - Identity/Name
         "elementId", "aliasIds",
@@ -218,7 +222,6 @@ OSLC_SYSML = ClosedNamespace(
         "ownedUsage", "ownedUseCase",
         "ownedVerificationCase", "ownedView",
         "ownedViewpoint",
-        "ownedEnumeration",
 
         # Properties - Connector/Flow
         "connectorEnd", "associationEnd",
@@ -307,7 +310,7 @@ OSLC_SYSML = ClosedNamespace(
         "itemDefinition", "metadataDefinition",
         "partDefinition", "portDefinition",
         "renderingDefinition", "requirementDefinition",
-        "stateDefinition", "useCaseDefinition",
+        "useCaseDefinition",
         "verificationCaseDefinition", "viewDefinition",
         "viewpointDefinition", "allocationDefinition",
         "ownedVariantUsage",
@@ -320,7 +323,6 @@ OSLC_SYSML = ClosedNamespace(
         "unioningType", "differencingType",
         "intersectingType", "disjoiningType",
         "view", "viewCondition", "viewRendering",
-        "viewDefinition",
         "succession",
         "value",
 
