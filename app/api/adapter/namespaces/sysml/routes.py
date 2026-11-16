@@ -7,6 +7,7 @@ from rdflib.plugin import PluginException
 
 from app.api.adapter import api
 from app.api.adapter.exceptions import NotModified
+from app.api.adapter.namespaces.sysml.draft_vocabulary import add_draft_typing
 from app.api.adapter.namespaces.sysml.business import (
     create_sysml_element,
     create_sysml_relationship,
@@ -363,100 +364,32 @@ class SysMLElementList(Resource):
 
     @api.response(200, 'The RDF formatted response of the SysML elements')
     def get(self):
-        try:
-            content_type = request.headers.get('accept', 'application/rdf+xml')
-            if content_type in ('application/json-ld', 'application/json'):
-                content_type = 'json-ld'
-
-            elements = get_sysml_element_list(request.base_url, '', '', resource_class=SysMLElement)
-
-            graph = Graph()
-            graph.bind('oslc', OSLC, override=False)
-            graph.bind('oslc_am', OSLC_AM, override=False)
-            graph.bind('oslc_sysml', OSLC_SYSML, override=False)
-
-            for element in elements:
-                element.to_rdf(graph, request.base_url)
-
-            data = graph.serialize(format=content_type)
-            response = make_response(
-                data.decode('utf-8') if not isinstance(data, str) else data, 200)
-            response.headers['Content-Type'] = content_type
-            response.headers['Oslc-Core-Version'] = "2.0"
-            return response
-
-        except PluginException as pe:
-            return {'status': 'fail', 'message': f'Content-Type Incompatible: {pe}'}, 400
-        except Exception as e:
-            return {'status': 'fail', 'message': f'An exception has occurred: {e}'}, 500
+        # delegates to the shared path: an inline copy of the serialisation here is how
+        # /element ended up the one endpoint missing the draft-vocabulary mirroring
+        return _list_get(self)
 
     @api.expect(sysml_element)
     @api.response(201, 'SysML Element successfully created.')
     def post(self):
-        content_type = request.headers['content-type']
-        logger.debug('content-type: {}'.format(content_type))
-
-        if content_type == 'application/rdf+xml':
-            g = Graph()
-            g.parse(data=request.data, format='xml')
-            data = g
-        else:
-            data = sysml_element_parser.parse_args()
-
-        result = create_sysml_element(data)
-
-        if isinstance(result, NotModified):
-            return {'status': 'fail', 'message': 'Not Modified'}, 304
-
-        if result is None:
-            return {'status': 'fail', 'message': 'Not Found'}, 400
-
-        response = make_response('', 201)
-        response.headers['Location'] = result.about
-        return response
+        return _list_post(self, sysml_element_parser, create_sysml_element)
 
 
 class SysMLElementItem(Resource):
 
     def get(self, id):
-        try:
-            content_type = request.headers.get('accept', 'application/rdf+xml')
-            if content_type in ('application/json-ld', 'application/json'):
-                content_type = 'json-ld'
-
-            graph = Graph()
-            element = get_sysml_element(request.base_url, id)
-            if not element:
-                return {'status': 'fail', 'message': 'Not Found'}, 404
-
-            element.to_rdf(graph, request.base_url)
-
-            data = graph.serialize(format=content_type)
-            response = make_response(
-                data.decode('utf-8') if not isinstance(data, str) else data, 200)
-            response.headers['Content-Type'] = content_type
-            response.headers['Oslc-Core-Version'] = "2.0"
-            return response
-
-        except PluginException as pe:
-            return {'status': 'fail', 'message': f'Content-Type Incompatible: {pe}'}, 400
-        except Exception as e:
-            return {'status': 'fail', 'message': f'An exception has occurred: {e}'}, 500
+        return _item_get(self, id)
 
     @api.expect(sysml_element)
     def put(self, id):
+        # element is one of the two kinds the domain contract allows to be updated
         data = sysml_element_parser.parse_args()
         if data:
             result = update_sysml_element(id, data)
-            if isinstance(result, NotModified):
-                return make_response('{Not Modified}', 304)
-        return make_response('{}', 200)
+            return {'status': 'ok', 'message': result}, 200
+        return {'status': 'fail', 'message': 'No data to update'}, 400
 
     def delete(self, id):
-        result = delete_sysml_element(id)
-        if isinstance(result, NotModified):
-            return make_response('{Not Modified}', 304)
-        return make_response('{}', 200)
+        return _item_delete(self, id)
 
 
 class SysMLRelationshipList(Resource):
@@ -845,11 +778,14 @@ def _list_get(self):
         for element in elements:
             element.to_rdf(graph, request.base_url)
 
+        mirrored = add_draft_typing(graph)
+
         data = graph.serialize(format=content_type)
         response = make_response(
             data.decode('utf-8') if not isinstance(data, str) else data, 200)
         response.headers['Content-Type'] = content_type
         response.headers['Oslc-Core-Version'] = "2.0"
+        response.headers['X-SysML-Draft-Types'] = str(mirrored)
         return response
 
     except PluginException as pe:
@@ -871,11 +807,14 @@ def _item_get(self, id):
 
         element.to_rdf(graph, request.base_url)
 
+        mirrored = add_draft_typing(graph)
+
         data = graph.serialize(format=content_type)
         response = make_response(
             data.decode('utf-8') if not isinstance(data, str) else data, 200)
         response.headers['Content-Type'] = content_type
         response.headers['Oslc-Core-Version'] = "2.0"
+        response.headers['X-SysML-Draft-Types'] = str(mirrored)
         return response
 
     except PluginException as pe:

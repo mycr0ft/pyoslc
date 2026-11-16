@@ -151,3 +151,35 @@ PY
 
 `tests/unit/test_sysml_coverage.py` pins the current 46/74 and the documented gap list, so
 this register cannot silently drift from the code.
+
+## OSLC SysML draft alignment
+
+Measured 2026-11-15. The draft's namespaces are `open-services.net/ns/sysmlv2#` for SysML
+and `ns/kerml#` for KerML; this domain serves SysML v2's own vocabulary
+(`omg.org/spec/sysml/vocabulary#`).
+
+**Vocabulary difference: CLOSED.** Every SysML-typed resource is now also typed in the draft
+namespace, so a client written to either recognises it. Done at serialisation time in
+`draft_vocabulary.add_draft_typing` rather than in 77 resource classes, because the kinds and
+their names are identical and only the namespace differed. The mirroring count is reported in
+the `X-SysML-Draft-Types` header (767 triples on the seeded `/element` collection) so a client
+can see it happened rather than take a document's word for it. Pinned by
+`tests/unit/test_sysml_draft_vocabulary.py`.
+
+**Conformance: a self-check, not a certification.** `conformance.check()` runs 28 clauses over
+four collections: identity (`dcterms:identifier`), a SysML v2 type, the mirrored draft type,
+the advertised `Oslc-Core-Version`, JSON-LD parseability, and resource-count agreement between
+the two renderings. All 28 pass. It is deliberately not a claim of conformance: the service
+still advertises OSLC Core 2.0 shapes rather than the draft's conformance clauses, and KerML
+resources are not served at all.
+
+Two defects surfaced while writing the check, both worth recording because both inflate
+results:
+
+- the first version tested whether a namespace *string* appeared in a resource block, which
+  counts a property prefix as a type and so passed on resources carrying no type at all. It
+  now reads `rdf:type` triples.
+- `/element` did not mirror the draft type, because `SysMLElementList` / `SysMLElementItem`
+  carried their own copy of the serialisation path instead of delegating to the shared
+  helpers. The copy is the defect. Both now delegate, and the `PUT` that the delegation first
+  dropped was caught by `test_sysml_verbs.py` rather than by a reviewer.
