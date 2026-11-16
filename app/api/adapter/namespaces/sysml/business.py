@@ -38,6 +38,8 @@ from pyoslc.resources.domains.sysml import (
     SysMLConnectorAsUsage,
     SysMLSuccessionAsUsage,
     SysMLBindingConnectorAsUsage,
+    SysMLMetadataDefinition,
+    SysMLMetadataUsage,
 )
 
 
@@ -382,3 +384,11 @@ def delete_sysml_element(element_id):
         return True
     except NotFound:
         raise NotModified()
+
+
+def create_sysml_metadata_definition(data):
+    return _create_sysml_resource(SysMLMetadataDefinition, data)
+
+
+def create_sysml_metadata_usage(data):
+    return _create_sysml_resource(SysMLMetadataUsage, data)

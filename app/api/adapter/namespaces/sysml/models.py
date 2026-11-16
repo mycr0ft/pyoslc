@@ -327,3 +327,11 @@ sysml_connector_as_usage = api.inherit('SysML ConnectorAsUsage', sysml_usage, {}
 sysml_succession_as_usage = api.inherit('SysML SuccessionAsUsage', sysml_connector_as_usage, {})
 
 sysml_binding_connector_as_usage = api.inherit('SysML BindingConnectorAsUsage', sysml_connector_as_usage, {})
+
+
+sysml_metadata_definition = api.inherit('SysML MetadataDefinition',
+                                        sysml_definition, {})
+
+sysml_metadata_usage = api.inherit('SysML MetadataUsage', sysml_usage, {
+    'annotated_element': fields.List(fields.String),
+})

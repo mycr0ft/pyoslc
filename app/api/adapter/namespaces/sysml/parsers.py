@@ -664,3 +664,27 @@ sysml_binding_connector_as_usage_parser.add_argument('name', type=str, required=
 sysml_viewpoint_usage_parser.add_argument('viewpoint_definition', type=str, required=False)
 sysml_viewpoint_usage_parser.add_argument('viewpoint_stakeholder', type=str,
                                           action='append', required=False)
+
+
+sysml_metadata_definition_parser = reqparse.RequestParser()
+sysml_metadata_definition_parser.add_argument('identifier', type=str, required=True,
+                                              help='MetadataDefinition identifier')
+sysml_metadata_definition_parser.add_argument('title', type=str, required=False)
+sysml_metadata_definition_parser.add_argument('description', type=str, required=False)
+sysml_metadata_definition_parser.add_argument('element_id', type=str, required=False)
+sysml_metadata_definition_parser.add_argument('declared_name', type=str, required=False)
+sysml_metadata_definition_parser.add_argument('name', type=str, required=False)
+sysml_metadata_definition_parser.add_argument('qualified_name', type=str, required=False)
+
+sysml_metadata_usage_parser = reqparse.RequestParser()
+sysml_metadata_usage_parser.add_argument('identifier', type=str, required=True,
+                                         help='MetadataUsage identifier')
+sysml_metadata_usage_parser.add_argument('title', type=str, required=False)
+sysml_metadata_usage_parser.add_argument('description', type=str, required=False)
+sysml_metadata_usage_parser.add_argument('element_id', type=str, required=False)
+sysml_metadata_usage_parser.add_argument('declared_name', type=str, required=False)
+sysml_metadata_usage_parser.add_argument('name', type=str, required=False)
+sysml_metadata_usage_parser.add_argument('qualified_name', type=str, required=False)
+sysml_metadata_usage_parser.add_argument('annotated_element', type=str, action='append',
+                                         required=False,
+                                         help='identifier of an annotated element')

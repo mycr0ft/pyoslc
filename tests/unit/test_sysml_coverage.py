@@ -118,6 +118,8 @@ COVERED = [
     "InterfaceUsage",
     "ItemDefinition",
     "ItemUsage",
+    "MetadataDefinition",
+    "MetadataUsage",
     "OccurrenceDefinition",
     "PartDefinition",
     "PartUsage",
@@ -153,8 +155,6 @@ UNROUTED = [
     "IndividualUsage",
     "InteractionDefinition",
     "InteractionUsage",
-    "MetadataDefinition",
-    "MetadataUsage",
     "ObjectiveRequirementUsage",
     "PerformActionUsage",
     "PerformedActionUsage",
@@ -174,13 +174,21 @@ UNROUTED = [
 ]
 
 
+
+
 def routed_kinds():
-    src = ROUTES.read_text()
-    return {cls for _, cls in re.findall(r"'(\w+)':\s*SysML(\w+),", src)}
+    """Class names the route table serves (the SysML prefix stripped)."""
+    return {cls for _, cls in re.findall(r"'(\w+)':\s*SysML(\w+),", ROUTES.read_text())}
+
+
+def seeded_classes():
+    """Class names the seeder can instantiate."""
+    seed = (ROUTES.parent / "seeder.py").read_text()
+    return {m for _, m in re.findall(r"['\"](\w+)['\"]:\s*SysML(\w+)", seed)}
 
 
 def test_routed_kind_count_matches_register():
-    assert len(routed_kinds()) == 67, (
+    assert len(routed_kinds()) == 69, (
         "route table changed: update docs/technical-debt.md and this test together")
 
 
@@ -203,7 +211,7 @@ def test_seeder_is_narrower_than_routes():
     seed = (ROUTES.parent / "seeder.py").read_text()
     seeded = {m for _, m in re.findall(r"['\"](\w+)['\"]:\s*SysML(\w+)", seed)}
     keys = re.findall(r"'(SysML\w+)':", (ROUTES.parent / "seeder.py").read_text())
-    assert len(keys) == 71, (
+    assert len(keys) == 73, (
         f"seeder map changed ({len(keys)} keys): docs/technical-debt.md states 71 entries")
     assert seeded <= routed_kinds(), (
         "seeder creates a kind the routes do not serve: routing and ingest must agree")

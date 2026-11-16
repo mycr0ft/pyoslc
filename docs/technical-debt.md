@@ -12,10 +12,10 @@ classes as the universe of definition/usage types.
 
 | Layer | Count | Note |
 |---|---|---|
-| Resource kinds routed | 67 | path entries 71 (4 are v2.0 aliases); `List` + `Item` per class |
-| Definition/usage types routed | 46 of 74 | 62%; unchanged — see item 1 |
-| Classes the seeder can populate | 71 | all 67 resource classes plus 4 v2.0 alias names |
-| Resource classes defined | 67 | all routed (Namespace and Type were the last two) |
+| Resource kinds routed | 69 | path entries 73 (4 are v2.0 aliases); `List` + `Item` per class |
+| Definition/usage types routed | 48 of 74 | 65%; metadata pair added 2026-11-15 |
+| Classes the seeder can populate | 73 | all 69 resource classes plus 4 v2.0 alias names |
+| Resource classes defined | 69 | all routed |
 | Vocabulary terms | 529 | all unique |
 
 Two counts look wrong until you know the hierarchy: `/oslc/sysml/namespace` returns every
@@ -34,7 +34,7 @@ understates the damage to a client.
 
 | Area | Types | Consequence |
 |---|---|---|
-| Metadata | `MetadataDefinition`, `MetadataUsage` | **Whole area absent.** Metadata is SysML v2's sanctioned annotation mechanism, including for traceability. The vocabulary lists both terms; no resource class exists. |
+| ~~Metadata~~ | ~~`MetadataDefinition`, `MetadataUsage`~~ | **DONE 2026-11-15.** Resource classes emitting their own `rdf:type` and `annotatedElement`, routes with POST, seeder keys, and a behavioural test that a metadata usage keeps its type and its annotated element. |
 | Requirement specializations | `SatisfyRequirementUsage`, `VerifyRequirementUsage`, `RequirementConstraintUsage`, `ObjectiveRequirementUsage`, `AssertConstraintUsage` | Satisfy/verify are how v2 records that a requirement is met. A thread cannot express compliance on the model side. |
 | Action/state specializations | `PerformActionUsage`, `PerformedActionUsage`, `StateActionUsage`, `StateAcceptActionUsage`, `StateAssignmentActionUsage`, `StateSendActionUsage`, `EffectBehaviorUsage` | Behaviour is routed as `actionUsage`/`stateUsage` only; specializations degrade to the parent kind. |
 | Transitions | `TransitionUsage`, `TargetTransitionUsage` | State machines lose their edges. |
@@ -84,9 +84,14 @@ Each with the acceptance check that says it is done. Status as of 2026-11-15.
    is canonicality: they alias onto `SysMLFlowDefinition` / `SysMLRenderingDefinition`, so
    `rdf:type` still emits the draft term. Fixing that means new resource classes and a
    migration note for clients reading the type.
-2. **`MetadataDefinition` / `MetadataUsage`**: resource class, route entry, seeder
-   mapping, vocabulary term already present. Acceptance: a model with metadata usages
-   seeds and serves them as metadata, not as generic `Usage`. **OPEN — next.**
+2. ~~**`MetadataDefinition` / `MetadataUsage`**~~ — **DONE.** Resource classes
+   (`SysMLMetadataDefinition`, `SysMLMetadataUsage`) emitting their own `rdf:type`, the
+   latter also carrying `annotatedElement`; `/oslc/sysml/metadataDefinition` and
+   `/metadataUsage` with GET on list and item, POST on list, DELETE on item; seeder keys
+   for both; vocabulary terms were already present. Acceptance met and pinned by
+   `tests/unit/test_sysml_metadata.py`: a metadata usage created through the API is served
+   with `rdf:type` MetadataUsage and its annotated element, so it no longer degrades to
+   generic `Usage` and an annotation can no longer lose what it annotates.
 3. **`TransitionUsage` / `TargetTransitionUsage`.** Acceptance: a state machine's
    transitions appear as relationships with source and target.
 4. **`SatisfyRequirementUsage` / `VerifyRequirementUsage` /

@@ -131,6 +131,10 @@ from app.api.adapter.namespaces.sysml.routes import (
     SysMLSuccessionAsUsageItem,
     SysMLBindingConnectorAsUsageList,
     SysMLBindingConnectorAsUsageItem,
+    SysMLMetadataDefinitionList,
+    SysMLMetadataDefinitionItem,
+    SysMLMetadataUsageList,
+    SysMLMetadataUsageItem,
     SysMLNamespaceList,
     SysMLNamespaceItem,
     SysMLTypeList,
@@ -269,6 +273,10 @@ sysml_ns.add_resource(SysMLSuccessionAsUsageList, "/successionAsUsage")
 sysml_ns.add_resource(SysMLSuccessionAsUsageItem, "/successionAsUsage/<string:id>")
 sysml_ns.add_resource(SysMLBindingConnectorAsUsageList, "/bindingConnectorAsUsage")
 sysml_ns.add_resource(SysMLBindingConnectorAsUsageItem, "/bindingConnectorAsUsage/<string:id>")
+sysml_ns.add_resource(SysMLMetadataDefinitionList, "/metadataDefinition")
+sysml_ns.add_resource(SysMLMetadataDefinitionItem, "/metadataDefinition/<string:id>")
+sysml_ns.add_resource(SysMLMetadataUsageList, "/metadataUsage")
+sysml_ns.add_resource(SysMLMetadataUsageItem, "/metadataUsage/<string:id>")
 sysml_ns.add_resource(SysMLNamespaceList, "/namespace")
 sysml_ns.add_resource(SysMLNamespaceItem, "/namespace/<string:id>")
 sysml_ns.add_resource(SysMLTypeList, "/type")

@@ -5786,3 +5786,80 @@ class SysMLBindingConnectorAsUsage(SysMLConnectorAsUsage):
 
     def from_json(self, data, attributes=None):
         super().from_json(data, attributes)
+
+
+class SysMLMetadataDefinition(SysMLDefinition):
+    """SysML v2 MetadataDefinition: a Definition whose instances annotate elements.
+
+    MetadataDefinitions are how SysML v2 attaches annotations - including traceability
+    information - to model elements, so a bridge that cannot carry them cannot carry a
+    review comment on the model side (docs/technical-debt.md item 2).
+    """
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+
+    def to_rdf(self, graph, base_url=None, attributes=None):
+        super().to_rdf(graph, base_url, attributes)
+
+        identifier = self.identifier
+        if isinstance(identifier, Literal):
+            identifier = identifier.value
+        if base_url and identifier and identifier not in base_url.split('/'):
+            base_url = self.get_absolute_url(base_url, identifier)
+
+        graph.add((URIRef(base_url), RDF.type, OSLC_SYSML.MetadataDefinition))
+        return graph
+
+    def from_rdf(self, g, attributes=None):
+        for _ in g.subjects(RDF.type, OSLC_SYSML.MetadataDefinition):
+            super().from_rdf(g, attributes)
+
+
+class SysMLMetadataUsage(SysMLUsage):
+    """SysML v2 MetadataUsage: a usage of a MetadataDefinition that annotates elements.
+
+    `annotated_element` is the load-bearing property: it names what the annotation is
+    about. Without it a metadata usage is an annotation of nothing.
+    """
+
+    def __init__(self, **kwargs):
+        annotated = kwargs.pop('annotated_element', None)
+        if annotated is None:
+            annotated = kwargs.pop('annotatedElement', None)
+        super().__init__(**kwargs)
+        self.annotated_element = list(annotated) if annotated else []
+
+    def to_rdf(self, graph, base_url=None, attributes=None):
+        super().to_rdf(graph, base_url, attributes)
+
+        identifier = self.identifier
+        if isinstance(identifier, Literal):
+            identifier = identifier.value
+        if base_url and identifier and identifier not in base_url.split('/'):
+            base_url = self.get_absolute_url(base_url, identifier)
+
+        subject_uri = URIRef(base_url)
+        graph.add((subject_uri, RDF.type, OSLC_SYSML.MetadataUsage))
+        for target in self.annotated_element:
+            graph.add((subject_uri, OSLC_SYSML.annotatedElement, URIRef(target)))
+        return graph
+
+    def from_rdf(self, g, attributes=None):
+        for r in g.subjects(RDF.type, OSLC_SYSML.MetadataUsage):
+            super().from_rdf(g, attributes)
+            for o in g.objects(r, OSLC_SYSML.annotatedElement):
+                if str(o) not in self.annotated_element:
+                    self.annotated_element.append(str(o))
+
+    def from_json(self, data, attributes=None):
+        super().from_json(data, attributes)
+        raw = data.get('annotated_element') or data.get('annotatedElement')
+        if raw:
+            self.annotated_element = list(raw) if isinstance(raw, (list, tuple)) else [raw]
+
+    def to_mapped_object(self, attributes=None):
+        result = super().to_mapped_object(attributes)
+        if self.annotated_element:
+            result['annotated_element'] = self.annotated_element
+        return result

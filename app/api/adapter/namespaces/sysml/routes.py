@@ -73,6 +73,8 @@ from app.api.adapter.namespaces.sysml.business import (
     create_sysml_connector_as_usage,
     create_sysml_succession_as_usage,
     create_sysml_binding_connector_as_usage,
+    create_sysml_metadata_definition,
+    create_sysml_metadata_usage,
     delete_sysml_element,
     get_sysml_element,
     get_sysml_element_list,
@@ -114,6 +116,8 @@ from app.api.adapter.namespaces.sysml.models import (
     sysml_connector_as_usage,
     sysml_succession_as_usage,
     sysml_binding_connector_as_usage,
+    sysml_metadata_definition,
+    sysml_metadata_usage,
 )
 from app.api.adapter.namespaces.sysml.parsers import (
     sysml_element_parser,
@@ -181,6 +185,8 @@ from app.api.adapter.namespaces.sysml.parsers import (
     sysml_connector_as_usage_parser,
     sysml_succession_as_usage_parser,
     sysml_binding_connector_as_usage_parser,
+    sysml_metadata_definition_parser,
+    sysml_metadata_usage_parser,
 )
 from pyoslc.vocabularies.am import OSLC_AM
 from pyoslc.vocabularies.core import OSLC
@@ -223,6 +229,8 @@ from pyoslc.resources.domains.sysml import (
     SysMLBindingConnectorAsUsage,
     SysMLNamespace,
     SysMLType,
+    SysMLMetadataDefinition,
+    SysMLMetadataUsage,
 )
 
 logger = logging.getLogger(__name__)
@@ -294,6 +302,8 @@ _PATH_TYPE_MAP = {
     'successionAsUsage': SysMLSuccessionAsUsage,
     'bindingConnectorAsUsage': SysMLBindingConnectorAsUsage,
     # had resource classes and a seeder entry but no route (see docs/technical-debt.md item 6)
+    'metadataDefinition': SysMLMetadataDefinition,
+    'metadataUsage': SysMLMetadataUsage,
     'namespace': SysMLNamespace,
     'type': SysMLType,
     # SysML v2.0 renamed these; the draft names remain as aliases on the old paths
@@ -2170,6 +2180,50 @@ class SysMLTypeList(Resource):
 
 
 class SysMLTypeItem(Resource):
+
+    def get(self, id):
+        return _item_get(self, id)
+
+    def delete(self, id):
+        return _item_delete(self, id)
+
+
+class SysMLMetadataDefinitionList(Resource):
+
+    @api.response(200, 'The RDF formatted response of SysML metadata definitions')
+    def get(self):
+        return _list_get(self)
+
+    @api.expect(sysml_metadata_definition)
+    @api.response(201, 'SysML MetadataDefinition successfully created.')
+    def post(self):
+        return _list_post(self, sysml_metadata_definition_parser,
+                          create_sysml_metadata_definition)
+
+
+class SysMLMetadataDefinitionItem(Resource):
+
+    def get(self, id):
+        return _item_get(self, id)
+
+    def delete(self, id):
+        return _item_delete(self, id)
+
+
+class SysMLMetadataUsageList(Resource):
+
+    @api.response(200, 'The RDF formatted response of SysML metadata usages')
+    def get(self):
+        return _list_get(self)
+
+    @api.expect(sysml_metadata_usage)
+    @api.response(201, 'SysML MetadataUsage successfully created.')
+    def post(self):
+        return _list_post(self, sysml_metadata_usage_parser,
+                          create_sysml_metadata_usage)
+
+
+class SysMLMetadataUsageItem(Resource):
 
     def get(self, id):
         return _item_get(self, id)
