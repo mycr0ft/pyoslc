@@ -5963,3 +5963,150 @@ class SysMLTargetTransitionUsage(SysMLTransitionUsage):
     def from_rdf(self, g, attributes=None):
         for _ in g.subjects(RDF.type, OSLC_SYSML.TargetTransitionUsage):
             super().from_rdf(g, attributes)
+
+
+class _RequirementClaimUsage(SysMLUsage):
+    """Shared shape of the two kinds that pair an element with a requirement.
+
+    A compliance claim has two halves and both are needed: without the satisfying element
+    the claim asserts nothing, and without the requirement it is unanchored. Both are
+    carried as element references.
+    """
+
+    _CLAIM_TYPE = None
+    _ELEMENT_PROPERTY = None
+    _REQUIREMENT_PROPERTY = 'satisfiedRequirement'
+
+    def __init__(self, **kwargs):
+        element = kwargs.pop(self._ELEMENT_PROPERTY, None) or kwargs.pop('element', None)
+        requirement = (kwargs.pop(self._REQUIREMENT_PROPERTY, None)
+                       or kwargs.pop('requirement', None))
+        super().__init__(**kwargs)
+        self._claimed_element = _as_list(element)
+        self._claimed_requirement = _as_list(requirement)
+
+    @property
+    def claimed_element(self):
+        return self._claimed_element
+
+    @property
+    def claimed_requirement(self):
+        return self._claimed_requirement
+
+    def to_rdf(self, graph, base_url=None, attributes=None):
+        super().to_rdf(graph, base_url, attributes)
+
+        identifier = self.identifier
+        if isinstance(identifier, Literal):
+            identifier = identifier.value
+        if base_url and identifier and identifier not in base_url.split('/'):
+            base_url = self.get_absolute_url(base_url, identifier)
+
+        subject_uri = URIRef(base_url)
+        graph.add((subject_uri, RDF.type, self._CLAIM_TYPE))
+        for value in self._claimed_element:
+            graph.add((subject_uri, getattr(OSLC_SYSML, self._ELEMENT_PROPERTY),
+                       _as_term(value)))
+        for value in self._claimed_requirement:
+            graph.add((subject_uri, getattr(OSLC_SYSML, self._REQUIREMENT_PROPERTY),
+                       _as_term(value)))
+        return graph
+
+    def from_rdf(self, g, attributes=None):
+        for r_ in g.subjects(RDF.type, self._CLAIM_TYPE):
+            super().from_rdf(g, attributes)
+            for o in g.objects(r_, getattr(OSLC_SYSML, self._ELEMENT_PROPERTY)):
+                if str(o) not in self._claimed_element:
+                    self._claimed_element.append(str(o))
+            for o in g.objects(r_, getattr(OSLC_SYSML, self._REQUIREMENT_PROPERTY)):
+                if str(o) not in self._claimed_requirement:
+                    self._claimed_requirement.append(str(o))
+
+    def from_json(self, data, attributes=None):
+        super().from_json(data, attributes)
+        element = data.get(self._ELEMENT_PROPERTY) or data.get('element')
+        requirement = data.get(self._REQUIREMENT_PROPERTY) or data.get('requirement')
+        if element:
+            self._claimed_element = _as_list(element)
+        if requirement:
+            self._claimed_requirement = _as_list(requirement)
+
+    def to_mapped_object(self, attributes=None):
+        result = super().to_mapped_object(attributes)
+        if self._claimed_element:
+            result[self._ELEMENT_PROPERTY] = self._claimed_element
+        if self._claimed_requirement:
+            result[self._REQUIREMENT_PROPERTY] = self._claimed_requirement
+        return result
+
+
+class SysMLSatisfyRequirementUsage(_RequirementClaimUsage):
+    """Assertion that an element satisfies a requirement."""
+
+    _CLAIM_TYPE = OSLC_SYSML.SatisfyRequirementUsage
+    _ELEMENT_PROPERTY = 'satisfyingElement'
+
+
+class SysMLVerifyRequirementUsage(_RequirementClaimUsage):
+    """Assertion that an element verifies a requirement, by evidence rather than intent.
+
+    This is the kind a digital thread needs: a satisfied requirement is a claim, a verified
+    one is a claim with evidence behind it.
+    """
+
+    _CLAIM_TYPE = OSLC_SYSML.VerifyRequirementUsage
+    _ELEMENT_PROPERTY = 'verifyingElement'
+    _REQUIREMENT_PROPERTY = 'verifiedRequirement'
+
+
+class SysMLRequirementConstraintUsage(SysMLUsage):
+    """A constraint usage inside a requirement - the requirement's own condition."""
+
+    def __init__(self, **kwargs):
+        constrained = kwargs.pop('constrainedRequirement', None)
+        kind = kwargs.pop('requirementConstraintKind', None)
+        super().__init__(**kwargs)
+        self.constrained_requirement = _as_list(constrained)
+        self.requirement_constraint_kind = kind
+
+    def to_rdf(self, graph, base_url=None, attributes=None):
+        super().to_rdf(graph, base_url, attributes)
+
+        identifier = self.identifier
+        if isinstance(identifier, Literal):
+            identifier = identifier.value
+        if base_url and identifier and identifier not in base_url.split('/'):
+            base_url = self.get_absolute_url(base_url, identifier)
+
+        subject_uri = URIRef(base_url)
+        graph.add((subject_uri, RDF.type, OSLC_SYSML.RequirementConstraintUsage))
+        for value in self.constrained_requirement:
+            graph.add((subject_uri, OSLC_SYSML.constrainedRequirement, _as_term(value)))
+        if self.requirement_constraint_kind:
+            graph.add((subject_uri, OSLC_SYSML.requirementConstraintKind,
+                       Literal(self.requirement_constraint_kind)))
+        return graph
+
+    def from_rdf(self, g, attributes=None):
+        for r_ in g.subjects(RDF.type, OSLC_SYSML.RequirementConstraintUsage):
+            super().from_rdf(g, attributes)
+            for o in g.objects(r_, OSLC_SYSML.constrainedRequirement):
+                if str(o) not in self.constrained_requirement:
+                    self.constrained_requirement.append(str(o))
+            for o in g.objects(r_, OSLC_SYSML.requirementConstraintKind):
+                self.requirement_constraint_kind = str(o)
+
+    def from_json(self, data, attributes=None):
+        super().from_json(data, attributes)
+        if data.get('constrainedRequirement'):
+            self.constrained_requirement = _as_list(data['constrainedRequirement'])
+        if data.get('requirementConstraintKind'):
+            self.requirement_constraint_kind = data['requirementConstraintKind']
+
+    def to_mapped_object(self, attributes=None):
+        result = super().to_mapped_object(attributes)
+        if self.constrained_requirement:
+            result['constrainedRequirement'] = self.constrained_requirement
+        if self.requirement_constraint_kind:
+            result['requirementConstraintKind'] = self.requirement_constraint_kind
+        return result

@@ -12,10 +12,10 @@ classes as the universe of definition/usage types.
 
 | Layer | Count | Note |
 |---|---|---|
-| Resource kinds routed | 71 | path entries 75 (4 are v2.0 aliases); `List` + `Item` per class |
-| Definition/usage types routed | 50 of 74 | 68%; metadata and transition pairs added 2026-11-15 |
-| Classes the seeder can populate | 75 | all 71 resource classes plus 4 v2.0 alias names |
-| Resource classes defined | 71 | all routed |
+| Resource kinds routed | 74 | path entries 78 (4 are v2.0 aliases); `List` + `Item` per class |
+| Definition/usage types routed | 53 of 74 | 72%; metadata, transition and requirement-claim kinds added 2026-11-15 |
+| Classes the seeder can populate | 78 | all 74 resource classes plus 4 v2.0 alias names |
+| Resource classes defined | 74 | all routed |
 | Vocabulary terms | 529 | all unique |
 
 Two counts look wrong until you know the hierarchy: `/oslc/sysml/namespace` returns every
@@ -35,7 +35,7 @@ understates the damage to a client.
 | Area | Types | Consequence |
 |---|---|---|
 | ~~Metadata~~ | ~~`MetadataDefinition`, `MetadataUsage`~~ | **DONE 2026-11-15.** Resource classes emitting their own `rdf:type` and `annotatedElement`, routes with POST, seeder keys, and a behavioural test that a metadata usage keeps its type and its annotated element. |
-| Requirement specializations | `SatisfyRequirementUsage`, `VerifyRequirementUsage`, `RequirementConstraintUsage`, `ObjectiveRequirementUsage`, `AssertConstraintUsage` | Satisfy/verify are how v2 records that a requirement is met. A thread cannot express compliance on the model side. |
+| Requirement specializations | ~~`SatisfyRequirementUsage`, `VerifyRequirementUsage`, `RequirementConstraintUsage`~~ (done) · `ObjectiveRequirementUsage`, `AssertConstraintUsage` (open) | Satisfy and verify are how v2 records that a requirement is met. The three that carry the claim now exist; the two remaining are the objective and assertion variants. |
 | Action/state specializations | `PerformActionUsage`, `PerformedActionUsage`, `StateActionUsage`, `StateAcceptActionUsage`, `StateAssignmentActionUsage`, `StateSendActionUsage`, `EffectBehaviorUsage` | Behaviour is routed as `actionUsage`/`stateUsage` only; specializations degrade to the parent kind. |
 | ~~Transitions~~ | ~~`TransitionUsage`, `TargetTransitionUsage`~~ | **DONE 2026-11-15.** Resource classes carrying source, target, trigger, guard and effect; routes with POST; seeder keys; four tests, including one that a non-URI guard stays a literal and one that a target transition keeps both types. |
 | Individuals and portions | `IndividualDefinition`, `IndividualUsage`, `PortionUsage` | Individual occurrences and temporal portions unsupported. |
@@ -99,9 +99,17 @@ Each with the acceptance check that says it is done. Status as of 2026-11-15.
    not on a finer metaclass: the exact parent was not read out of the specification, and
    guessing it would be invention. Acceptance met and pinned by
    `tests/unit/test_sysml_transitions.py`.
-4. **`SatisfyRequirementUsage` / `VerifyRequirementUsage` /
-   `RequirementConstraintUsage`.** Acceptance: a satisfy relationship resolves to the
-   requirement and the element that satisfies it.
+4. ~~**`SatisfyRequirementUsage` / `VerifyRequirementUsage` /
+   `RequirementConstraintUsage`**~~ — **DONE.** A shared `_RequirementClaimUsage` base
+   carries both halves of a compliance claim, with the property names the specification
+   uses on each side (`satisfyingElement`/`satisfiedRequirement` versus
+   `verifyingElement`/`verifiedRequirement`) so satisfy and verify stay distinguishable — a
+   satisfied requirement is a claim, a verified one is a claim with evidence behind it, and
+   collapsing them is how a thread loses the difference. `RequirementConstraintUsage`
+   carries `constrainedRequirement` and `requirementConstraintKind`. Routes, request
+   models, parsers, seeder keys; four tests including one that verify does not reuse the
+   satisfy vocabulary. Still open in this area: `ObjectiveRequirementUsage`,
+   `AssertConstraintUsage`.
 5. **`IndividualDefinition` / `IndividualUsage` / `PortionUsage`.**
 6. ~~**Route `Namespace` and `Type`**~~ — **DONE.** Two route classes each (list GET, item
    GET/DELETE), path-map entries, registration. POST withheld: no request model exists,

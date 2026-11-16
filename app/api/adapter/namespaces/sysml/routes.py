@@ -77,6 +77,9 @@ from app.api.adapter.namespaces.sysml.business import (
     create_sysml_metadata_usage,
     create_sysml_transition_usage,
     create_sysml_target_transition_usage,
+    create_sysml_satisfy_requirement_usage,
+    create_sysml_verify_requirement_usage,
+    create_sysml_requirement_constraint_usage,
     delete_sysml_element,
     get_sysml_element,
     get_sysml_element_list,
@@ -122,6 +125,9 @@ from app.api.adapter.namespaces.sysml.models import (
     sysml_metadata_usage,
     sysml_transition_usage,
     sysml_target_transition_usage,
+    sysml_satisfy_requirement_usage,
+    sysml_verify_requirement_usage,
+    sysml_requirement_constraint_usage,
 )
 from app.api.adapter.namespaces.sysml.parsers import (
     sysml_element_parser,
@@ -193,6 +199,9 @@ from app.api.adapter.namespaces.sysml.parsers import (
     sysml_metadata_usage_parser,
     sysml_transition_usage_parser,
     sysml_target_transition_usage_parser,
+    sysml_satisfy_requirement_usage_parser,
+    sysml_verify_requirement_usage_parser,
+    sysml_requirement_constraint_usage_parser,
 )
 from pyoslc.vocabularies.am import OSLC_AM
 from pyoslc.vocabularies.core import OSLC
@@ -239,6 +248,9 @@ from pyoslc.resources.domains.sysml import (
     SysMLMetadataUsage,
     SysMLTransitionUsage,
     SysMLTargetTransitionUsage,
+    SysMLSatisfyRequirementUsage,
+    SysMLVerifyRequirementUsage,
+    SysMLRequirementConstraintUsage,
 )
 
 logger = logging.getLogger(__name__)
@@ -312,6 +324,9 @@ _PATH_TYPE_MAP = {
     # had resource classes and a seeder entry but no route (see docs/technical-debt.md item 6)
     'metadataDefinition': SysMLMetadataDefinition,
     'metadataUsage': SysMLMetadataUsage,
+    'satisfyRequirementUsage': SysMLSatisfyRequirementUsage,
+    'verifyRequirementUsage': SysMLVerifyRequirementUsage,
+    'requirementConstraintUsage': SysMLRequirementConstraintUsage,
     'transitionUsage': SysMLTransitionUsage,
     'targetTransitionUsage': SysMLTargetTransitionUsage,
     'namespace': SysMLNamespace,
@@ -2278,6 +2293,72 @@ class SysMLTargetTransitionUsageList(Resource):
 
 
 class SysMLTargetTransitionUsageItem(Resource):
+
+    def get(self, id):
+        return _item_get(self, id)
+
+    def delete(self, id):
+        return _item_delete(self, id)
+
+
+class SysMLSatisfyRequirementUsageList(Resource):
+
+    @api.response(200, 'The RDF formatted response of SysML satisfy requirement usages')
+    def get(self):
+        return _list_get(self)
+
+    @api.expect(sysml_satisfy_requirement_usage)
+    @api.response(201, 'SysML SatisfyRequirementUsage successfully created.')
+    def post(self):
+        return _list_post(self, sysml_satisfy_requirement_usage_parser,
+                          create_sysml_satisfy_requirement_usage)
+
+
+class SysMLSatisfyRequirementUsageItem(Resource):
+
+    def get(self, id):
+        return _item_get(self, id)
+
+    def delete(self, id):
+        return _item_delete(self, id)
+
+
+class SysMLVerifyRequirementUsageList(Resource):
+
+    @api.response(200, 'The RDF formatted response of SysML verify requirement usages')
+    def get(self):
+        return _list_get(self)
+
+    @api.expect(sysml_verify_requirement_usage)
+    @api.response(201, 'SysML VerifyRequirementUsage successfully created.')
+    def post(self):
+        return _list_post(self, sysml_verify_requirement_usage_parser,
+                          create_sysml_verify_requirement_usage)
+
+
+class SysMLVerifyRequirementUsageItem(Resource):
+
+    def get(self, id):
+        return _item_get(self, id)
+
+    def delete(self, id):
+        return _item_delete(self, id)
+
+
+class SysMLRequirementConstraintUsageList(Resource):
+
+    @api.response(200, 'The RDF formatted response of SysML requirement constraint usages')
+    def get(self):
+        return _list_get(self)
+
+    @api.expect(sysml_requirement_constraint_usage)
+    @api.response(201, 'SysML RequirementConstraintUsage successfully created.')
+    def post(self):
+        return _list_post(self, sysml_requirement_constraint_usage_parser,
+                          create_sysml_requirement_constraint_usage)
+
+
+class SysMLRequirementConstraintUsageItem(Resource):
 
     def get(self, id):
         return _item_get(self, id)

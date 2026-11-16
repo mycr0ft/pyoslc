@@ -347,3 +347,22 @@ sysml_transition_usage = api.inherit('SysML TransitionUsage', sysml_usage, {
 
 sysml_target_transition_usage = api.inherit('SysML TargetTransitionUsage',
                                            sysml_transition_usage, {})
+
+
+sysml_satisfy_requirement_usage = api.inherit('SysML SatisfyRequirementUsage',
+                                             sysml_usage, {
+    'satisfyingElement': fields.List(fields.String),
+    'satisfiedRequirement': fields.List(fields.String),
+})
+
+sysml_verify_requirement_usage = api.inherit('SysML VerifyRequirementUsage',
+                                            sysml_requirement_usage, {
+    'verifyingElement': fields.List(fields.String),
+    'verifiedRequirement': fields.List(fields.String),
+})
+
+sysml_requirement_constraint_usage = api.inherit('SysML RequirementConstraintUsage',
+                                                sysml_requirement_usage, {
+    'constrainedRequirement': fields.List(fields.String),
+    'requirementConstraintKind': fields.String,
+})

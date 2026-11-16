@@ -726,3 +726,41 @@ sysml_target_transition_usage_parser.add_argument('guard', type=str, action='app
                                          required=False)
 sysml_target_transition_usage_parser.add_argument('effect', type=str, action='append',
                                          required=False)
+
+sysml_satisfy_requirement_usage_parser = reqparse.RequestParser()
+sysml_satisfy_requirement_usage_parser.add_argument('identifier', type=str, required=True,
+                                             help='SatisfyRequirementUsage identifier')
+sysml_satisfy_requirement_usage_parser.add_argument('title', type=str, required=False)
+sysml_satisfy_requirement_usage_parser.add_argument('description', type=str, required=False)
+sysml_satisfy_requirement_usage_parser.add_argument('element_id', type=str, required=False)
+sysml_satisfy_requirement_usage_parser.add_argument('declared_name', type=str, required=False)
+sysml_satisfy_requirement_usage_parser.add_argument('name', type=str, required=False)
+sysml_satisfy_requirement_usage_parser.add_argument('satisfyingElement', type=str, action='append',
+                                         required=False)
+sysml_satisfy_requirement_usage_parser.add_argument('satisfiedRequirement', type=str, action='append',
+                                         required=False)
+
+sysml_verify_requirement_usage_parser = reqparse.RequestParser()
+sysml_verify_requirement_usage_parser.add_argument('identifier', type=str, required=True,
+                                             help='VerifyRequirementUsage identifier')
+sysml_verify_requirement_usage_parser.add_argument('title', type=str, required=False)
+sysml_verify_requirement_usage_parser.add_argument('description', type=str, required=False)
+sysml_verify_requirement_usage_parser.add_argument('element_id', type=str, required=False)
+sysml_verify_requirement_usage_parser.add_argument('declared_name', type=str, required=False)
+sysml_verify_requirement_usage_parser.add_argument('name', type=str, required=False)
+sysml_verify_requirement_usage_parser.add_argument('verifyingElement', type=str, action='append',
+                                         required=False)
+sysml_verify_requirement_usage_parser.add_argument('verifiedRequirement', type=str, action='append',
+                                         required=False)
+
+sysml_requirement_constraint_usage_parser = reqparse.RequestParser()
+sysml_requirement_constraint_usage_parser.add_argument('identifier', type=str, required=True,
+                                             help='RequirementConstraintUsage identifier')
+sysml_requirement_constraint_usage_parser.add_argument('title', type=str, required=False)
+sysml_requirement_constraint_usage_parser.add_argument('description', type=str, required=False)
+sysml_requirement_constraint_usage_parser.add_argument('element_id', type=str, required=False)
+sysml_requirement_constraint_usage_parser.add_argument('declared_name', type=str, required=False)
+sysml_requirement_constraint_usage_parser.add_argument('name', type=str, required=False)
+sysml_requirement_constraint_usage_parser.add_argument('constrainedRequirement', type=str, action='append',
+                                         required=False)
+sysml_requirement_constraint_usage_parser.add_argument('requirementConstraintKind', type=str, required=False)

@@ -110,6 +110,11 @@ OSLC_SYSML = ClosedNamespace(
         "SuccessionFlowConnectionDefinition", "SuccessionFlowConnectionUsage",
         "ViewRenderingDefinition", "ViewRenderingUsage",
         "TargetTransitionUsage",
+        # requirement specialisations (debt item 4): the pairs that carry a compliance
+        # claim, and the properties that name both halves of it
+        "VerifyRequirementUsage", "RequirementConstraintUsage",
+        "satisfyingElement", "verifyingElement",
+        "constrainedRequirement", "requirementConstraintKind",
 
         # Classes - Misc
 

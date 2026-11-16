@@ -42,6 +42,9 @@ from pyoslc.resources.domains.sysml import (
     SysMLMetadataUsage,
     SysMLTransitionUsage,
     SysMLTargetTransitionUsage,
+    SysMLSatisfyRequirementUsage,
+    SysMLVerifyRequirementUsage,
+    SysMLRequirementConstraintUsage,
 )
 
 
@@ -402,3 +405,15 @@ def create_sysml_transition_usage(data):
 
 def create_sysml_target_transition_usage(data):
     return _create_sysml_resource(SysMLTargetTransitionUsage, data)
+
+
+def create_sysml_satisfy_requirement_usage(data):
+    return _create_sysml_resource(SysMLSatisfyRequirementUsage, data)
+
+
+def create_sysml_verify_requirement_usage(data):
+    return _create_sysml_resource(SysMLVerifyRequirementUsage, data)
+
+
+def create_sysml_requirement_constraint_usage(data):
+    return _create_sysml_resource(SysMLRequirementConstraintUsage, data)

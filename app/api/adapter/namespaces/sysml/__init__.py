@@ -131,6 +131,12 @@ from app.api.adapter.namespaces.sysml.routes import (
     SysMLSuccessionAsUsageItem,
     SysMLBindingConnectorAsUsageList,
     SysMLBindingConnectorAsUsageItem,
+    SysMLSatisfyRequirementUsageList,
+    SysMLSatisfyRequirementUsageItem,
+    SysMLVerifyRequirementUsageList,
+    SysMLVerifyRequirementUsageItem,
+    SysMLRequirementConstraintUsageList,
+    SysMLRequirementConstraintUsageItem,
     SysMLTransitionUsageList,
     SysMLTransitionUsageItem,
     SysMLTargetTransitionUsageList,
@@ -277,6 +283,12 @@ sysml_ns.add_resource(SysMLSuccessionAsUsageList, "/successionAsUsage")
 sysml_ns.add_resource(SysMLSuccessionAsUsageItem, "/successionAsUsage/<string:id>")
 sysml_ns.add_resource(SysMLBindingConnectorAsUsageList, "/bindingConnectorAsUsage")
 sysml_ns.add_resource(SysMLBindingConnectorAsUsageItem, "/bindingConnectorAsUsage/<string:id>")
+sysml_ns.add_resource(SysMLSatisfyRequirementUsageList, "/satisfyRequirementUsage")
+sysml_ns.add_resource(SysMLSatisfyRequirementUsageItem, "/satisfyRequirementUsage/<string:id>")
+sysml_ns.add_resource(SysMLVerifyRequirementUsageList, "/verifyRequirementUsage")
+sysml_ns.add_resource(SysMLVerifyRequirementUsageItem, "/verifyRequirementUsage/<string:id>")
+sysml_ns.add_resource(SysMLRequirementConstraintUsageList, "/requirementConstraintUsage")
+sysml_ns.add_resource(SysMLRequirementConstraintUsageItem, "/requirementConstraintUsage/<string:id>")
 sysml_ns.add_resource(SysMLTransitionUsageList, "/transitionUsage")
 sysml_ns.add_resource(SysMLTransitionUsageItem, "/transitionUsage/<string:id>")
 sysml_ns.add_resource(SysMLTargetTransitionUsageList, "/targetTransitionUsage")
