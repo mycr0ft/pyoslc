@@ -45,6 +45,9 @@ from pyoslc.resources.domains.sysml import (
     SysMLSatisfyRequirementUsage,
     SysMLVerifyRequirementUsage,
     SysMLRequirementConstraintUsage,
+    SysMLIndividualDefinition,
+    SysMLIndividualUsage,
+    SysMLPortionUsage,
 )
 
 
@@ -417,3 +420,15 @@ def create_sysml_verify_requirement_usage(data):
 
 def create_sysml_requirement_constraint_usage(data):
     return _create_sysml_resource(SysMLRequirementConstraintUsage, data)
+
+
+def create_sysml_individual_definition(data):
+    return _create_sysml_resource(SysMLIndividualDefinition, data)
+
+
+def create_sysml_individual_usage(data):
+    return _create_sysml_resource(SysMLIndividualUsage, data)
+
+
+def create_sysml_portion_usage(data):
+    return _create_sysml_resource(SysMLPortionUsage, data)

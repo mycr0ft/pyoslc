@@ -131,6 +131,12 @@ from app.api.adapter.namespaces.sysml.routes import (
     SysMLSuccessionAsUsageItem,
     SysMLBindingConnectorAsUsageList,
     SysMLBindingConnectorAsUsageItem,
+    SysMLIndividualDefinitionList,
+    SysMLIndividualDefinitionItem,
+    SysMLIndividualUsageList,
+    SysMLIndividualUsageItem,
+    SysMLPortionUsageList,
+    SysMLPortionUsageItem,
     SysMLSatisfyRequirementUsageList,
     SysMLSatisfyRequirementUsageItem,
     SysMLVerifyRequirementUsageList,
@@ -283,6 +289,12 @@ sysml_ns.add_resource(SysMLSuccessionAsUsageList, "/successionAsUsage")
 sysml_ns.add_resource(SysMLSuccessionAsUsageItem, "/successionAsUsage/<string:id>")
 sysml_ns.add_resource(SysMLBindingConnectorAsUsageList, "/bindingConnectorAsUsage")
 sysml_ns.add_resource(SysMLBindingConnectorAsUsageItem, "/bindingConnectorAsUsage/<string:id>")
+sysml_ns.add_resource(SysMLIndividualDefinitionList, "/individualDefinition")
+sysml_ns.add_resource(SysMLIndividualDefinitionItem, "/individualDefinition/<string:id>")
+sysml_ns.add_resource(SysMLIndividualUsageList, "/individualUsage")
+sysml_ns.add_resource(SysMLIndividualUsageItem, "/individualUsage/<string:id>")
+sysml_ns.add_resource(SysMLPortionUsageList, "/portionUsage")
+sysml_ns.add_resource(SysMLPortionUsageItem, "/portionUsage/<string:id>")
 sysml_ns.add_resource(SysMLSatisfyRequirementUsageList, "/satisfyRequirementUsage")
 sysml_ns.add_resource(SysMLSatisfyRequirementUsageItem, "/satisfyRequirementUsage/<string:id>")
 sysml_ns.add_resource(SysMLVerifyRequirementUsageList, "/verifyRequirementUsage")

@@ -80,6 +80,9 @@ from app.api.adapter.namespaces.sysml.business import (
     create_sysml_satisfy_requirement_usage,
     create_sysml_verify_requirement_usage,
     create_sysml_requirement_constraint_usage,
+    create_sysml_individual_definition,
+    create_sysml_individual_usage,
+    create_sysml_portion_usage,
     delete_sysml_element,
     get_sysml_element,
     get_sysml_element_list,
@@ -128,6 +131,9 @@ from app.api.adapter.namespaces.sysml.models import (
     sysml_satisfy_requirement_usage,
     sysml_verify_requirement_usage,
     sysml_requirement_constraint_usage,
+    sysml_individual_definition,
+    sysml_individual_usage,
+    sysml_portion_usage,
 )
 from app.api.adapter.namespaces.sysml.parsers import (
     sysml_element_parser,
@@ -202,6 +208,9 @@ from app.api.adapter.namespaces.sysml.parsers import (
     sysml_satisfy_requirement_usage_parser,
     sysml_verify_requirement_usage_parser,
     sysml_requirement_constraint_usage_parser,
+    sysml_individual_definition_parser,
+    sysml_individual_usage_parser,
+    sysml_portion_usage_parser,
 )
 from pyoslc.vocabularies.am import OSLC_AM
 from pyoslc.vocabularies.core import OSLC
@@ -251,6 +260,9 @@ from pyoslc.resources.domains.sysml import (
     SysMLSatisfyRequirementUsage,
     SysMLVerifyRequirementUsage,
     SysMLRequirementConstraintUsage,
+    SysMLIndividualDefinition,
+    SysMLIndividualUsage,
+    SysMLPortionUsage,
 )
 
 logger = logging.getLogger(__name__)
@@ -324,6 +336,9 @@ _PATH_TYPE_MAP = {
     # had resource classes and a seeder entry but no route (see docs/technical-debt.md item 6)
     'metadataDefinition': SysMLMetadataDefinition,
     'metadataUsage': SysMLMetadataUsage,
+    'individualDefinition': SysMLIndividualDefinition,
+    'individualUsage': SysMLIndividualUsage,
+    'portionUsage': SysMLPortionUsage,
     'satisfyRequirementUsage': SysMLSatisfyRequirementUsage,
     'verifyRequirementUsage': SysMLVerifyRequirementUsage,
     'requirementConstraintUsage': SysMLRequirementConstraintUsage,
@@ -2359,6 +2374,69 @@ class SysMLRequirementConstraintUsageList(Resource):
 
 
 class SysMLRequirementConstraintUsageItem(Resource):
+
+    def get(self, id):
+        return _item_get(self, id)
+
+    def delete(self, id):
+        return _item_delete(self, id)
+
+
+class SysMLIndividualDefinitionList(Resource):
+
+    @api.response(200, 'The RDF formatted response of SysML individual definitions')
+    def get(self):
+        return _list_get(self)
+
+    @api.expect(sysml_individual_definition)
+    @api.response(201, 'SysMLIndividualDefinition successfully created.')
+    def post(self):
+        return _list_post(self, sysml_individual_definition_parser, create_sysml_individual_definition)
+
+
+class SysMLIndividualDefinitionItem(Resource):
+
+    def get(self, id):
+        return _item_get(self, id)
+
+    def delete(self, id):
+        return _item_delete(self, id)
+
+
+class SysMLIndividualUsageList(Resource):
+
+    @api.response(200, 'The RDF formatted response of SysML individual usages')
+    def get(self):
+        return _list_get(self)
+
+    @api.expect(sysml_individual_usage)
+    @api.response(201, 'SysMLIndividualUsage successfully created.')
+    def post(self):
+        return _list_post(self, sysml_individual_usage_parser, create_sysml_individual_usage)
+
+
+class SysMLIndividualUsageItem(Resource):
+
+    def get(self, id):
+        return _item_get(self, id)
+
+    def delete(self, id):
+        return _item_delete(self, id)
+
+
+class SysMLPortionUsageList(Resource):
+
+    @api.response(200, 'The RDF formatted response of SysML portion usages')
+    def get(self):
+        return _list_get(self)
+
+    @api.expect(sysml_portion_usage)
+    @api.response(201, 'SysMLPortionUsage successfully created.')
+    def post(self):
+        return _list_post(self, sysml_portion_usage_parser, create_sysml_portion_usage)
+
+
+class SysMLPortionUsageItem(Resource):
 
     def get(self, id):
         return _item_get(self, id)

@@ -366,3 +366,11 @@ sysml_requirement_constraint_usage = api.inherit('SysML RequirementConstraintUsa
     'constrainedRequirement': fields.List(fields.String),
     'requirementConstraintKind': fields.String,
 })
+
+
+sysml_individual_definition = api.inherit('SysML IndividualDefinition',
+                                          sysml_occurrence_definition, {})
+sysml_individual_usage = api.inherit('SysML IndividualUsage', sysml_occurrence_usage, {})
+sysml_portion_usage = api.inherit('SysML PortionUsage', sysml_occurrence_usage, {
+    'portionKind': fields.String,
+})

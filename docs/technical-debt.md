@@ -12,10 +12,10 @@ classes as the universe of definition/usage types.
 
 | Layer | Count | Note |
 |---|---|---|
-| Resource kinds routed | 74 | path entries 78 (4 are v2.0 aliases); `List` + `Item` per class |
-| Definition/usage types routed | 53 of 74 | 72%; metadata, transition and requirement-claim kinds added 2026-11-15 |
-| Classes the seeder can populate | 78 | all 74 resource classes plus 4 v2.0 alias names |
-| Resource classes defined | 74 | all routed |
+| Resource kinds routed | 77 | path entries 81 (4 are v2.0 aliases); `List` + `Item` per class |
+| Definition/usage types routed | 56 of 74 | 76% |
+| Classes the seeder can populate | 81 | all 77 resource classes plus 4 v2.0 alias names |
+| Resource classes defined | 77 | all routed |
 | Vocabulary terms | 529 | all unique |
 
 Two counts look wrong until you know the hierarchy: `/oslc/sysml/namespace` returns every
@@ -38,7 +38,7 @@ understates the damage to a client.
 | Requirement specializations | ~~`SatisfyRequirementUsage`, `VerifyRequirementUsage`, `RequirementConstraintUsage`~~ (done) · `ObjectiveRequirementUsage`, `AssertConstraintUsage` (open) | Satisfy and verify are how v2 records that a requirement is met. The three that carry the claim now exist; the two remaining are the objective and assertion variants. |
 | Action/state specializations | `PerformActionUsage`, `PerformedActionUsage`, `StateActionUsage`, `StateAcceptActionUsage`, `StateAssignmentActionUsage`, `StateSendActionUsage`, `EffectBehaviorUsage` | Behaviour is routed as `actionUsage`/`stateUsage` only; specializations degrade to the parent kind. |
 | ~~Transitions~~ | ~~`TransitionUsage`, `TargetTransitionUsage`~~ | **DONE 2026-11-15.** Resource classes carrying source, target, trigger, guard and effect; routes with POST; seeder keys; four tests, including one that a non-URI guard stays a literal and one that a target transition keeps both types. |
-| Individuals and portions | `IndividualDefinition`, `IndividualUsage`, `PortionUsage` | Individual occurrences and temporal portions unsupported. |
+| ~~Individuals and portions~~ | ~~`IndividualDefinition`, `IndividualUsage`, `PortionUsage`~~ | **DONE 2026-11-15.** Specific types emitted; `PortionUsage` carries `portionKind` through the parent, which encodes it as an enumeration URI — the subclass normalises the value and refuses to emit it twice. |
 | Interaction | `InteractionDefinition`, `InteractionUsage` | Unsupported. |
 | Views | `ViewRenderingUsage` | Rendering is routed under the older name. |
 | Misc | `SubjectUsage`, `EndFeatureUsage`, `DefaultReferenceUsage` | Unsupported. |
@@ -110,7 +110,15 @@ Each with the acceptance check that says it is done. Status as of 2026-11-15.
    models, parsers, seeder keys; four tests including one that verify does not reuse the
    satisfy vocabulary. Still open in this area: `ObjectiveRequirementUsage`,
    `AssertConstraintUsage`.
-5. **`IndividualDefinition` / `IndividualUsage` / `PortionUsage`.**
+5. ~~**`IndividualDefinition` / `IndividualUsage` / `PortionUsage`**~~ — **DONE.** No
+   invented properties: the specific `rdf:type` is the payload, except `PortionUsage`,
+   where `portionKind` decides whether a portion is a snapshot or a timeslice and therefore
+   whether it can be placed on a timeline. That property is owned by
+   `SysMLOccurrenceUsage`, which encodes it as a URI to the enumeration literal, so this
+   subclass normalises the value on the way in and converts back on the way out rather than
+   emitting a second, differently-shaped triple. Pinned by
+   `tests/unit/test_sysml_individuals.py`, including an assertion that exactly one
+   `portionKind` triple is emitted.
 6. ~~**Route `Namespace` and `Type`**~~ — **DONE.** Two route classes each (list GET, item
    GET/DELETE), path-map entries, registration. POST withheld: no request model exists,
    and inventing one would be debt of a different kind. Note the collections are large by

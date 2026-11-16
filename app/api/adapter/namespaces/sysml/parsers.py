@@ -764,3 +764,31 @@ sysml_requirement_constraint_usage_parser.add_argument('name', type=str, require
 sysml_requirement_constraint_usage_parser.add_argument('constrainedRequirement', type=str, action='append',
                                          required=False)
 sysml_requirement_constraint_usage_parser.add_argument('requirementConstraintKind', type=str, required=False)
+
+sysml_individual_definition_parser = reqparse.RequestParser()
+sysml_individual_definition_parser.add_argument('identifier', type=str, required=True,
+                                             help='IndividualDefinition identifier')
+sysml_individual_definition_parser.add_argument('title', type=str, required=False)
+sysml_individual_definition_parser.add_argument('description', type=str, required=False)
+sysml_individual_definition_parser.add_argument('element_id', type=str, required=False)
+sysml_individual_definition_parser.add_argument('declared_name', type=str, required=False)
+sysml_individual_definition_parser.add_argument('name', type=str, required=False)
+
+sysml_individual_usage_parser = reqparse.RequestParser()
+sysml_individual_usage_parser.add_argument('identifier', type=str, required=True,
+                                             help='IndividualUsage identifier')
+sysml_individual_usage_parser.add_argument('title', type=str, required=False)
+sysml_individual_usage_parser.add_argument('description', type=str, required=False)
+sysml_individual_usage_parser.add_argument('element_id', type=str, required=False)
+sysml_individual_usage_parser.add_argument('declared_name', type=str, required=False)
+sysml_individual_usage_parser.add_argument('name', type=str, required=False)
+
+sysml_portion_usage_parser = reqparse.RequestParser()
+sysml_portion_usage_parser.add_argument('identifier', type=str, required=True,
+                                             help='PortionUsage identifier')
+sysml_portion_usage_parser.add_argument('title', type=str, required=False)
+sysml_portion_usage_parser.add_argument('description', type=str, required=False)
+sysml_portion_usage_parser.add_argument('element_id', type=str, required=False)
+sysml_portion_usage_parser.add_argument('declared_name', type=str, required=False)
+sysml_portion_usage_parser.add_argument('name', type=str, required=False)
+sysml_portion_usage_parser.add_argument('portionKind', type=str, required=False)

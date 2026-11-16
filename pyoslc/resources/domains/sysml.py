@@ -21,6 +21,11 @@ def _as_list(value):
     return [str(value)]
 
 
+def _contract_portion_kind(value):
+    text = str(value)
+    return text.rsplit('#', 1)[-1] if '#' in text else text
+
+
 def _as_term(value):
     """A transition property is an element reference when it looks like a URIRef."""
     text = str(value)
@@ -6109,4 +6114,93 @@ class SysMLRequirementConstraintUsage(SysMLUsage):
             result['constrainedRequirement'] = self.constrained_requirement
         if self.requirement_constraint_kind:
             result['requirementConstraintKind'] = self.requirement_constraint_kind
+        return result
+
+
+class SysMLIndividualDefinition(SysMLOccurrenceDefinition):
+    """A definition whose instances are individuals rather than kinds.
+
+    No properties are added. The specification gives IndividualDefinition its meaning by
+    being the definition side of an individual occurrence; the properties that would carry
+    more (individual membership, portion kinds) were not read out of the clause, so they
+    are not invented here. The specific rdf:type is what a consumer needs to tell an
+    individual definition from a generic occurrence definition.
+    """
+
+    def to_rdf(self, graph, base_url=None, attributes=None):
+        super().to_rdf(graph, base_url, attributes)
+        identifier = self.identifier
+        if isinstance(identifier, Literal):
+            identifier = identifier.value
+        if base_url and identifier and identifier not in base_url.split('/'):
+            base_url = self.get_absolute_url(base_url, identifier)
+        graph.add((URIRef(base_url), RDF.type, OSLC_SYSML.IndividualDefinition))
+        return graph
+
+    def from_rdf(self, g, attributes=None):
+        for _ in g.subjects(RDF.type, OSLC_SYSML.IndividualDefinition):
+            super().from_rdf(g, attributes)
+
+
+class SysMLIndividualUsage(SysMLOccurrenceUsage):
+    """A usage denoting one individual occurrence, not a set of them."""
+
+    def to_rdf(self, graph, base_url=None, attributes=None):
+        super().to_rdf(graph, base_url, attributes)
+        identifier = self.identifier
+        if isinstance(identifier, Literal):
+            identifier = identifier.value
+        if base_url and identifier and identifier not in base_url.split('/'):
+            base_url = self.get_absolute_url(base_url, identifier)
+        graph.add((URIRef(base_url), RDF.type, OSLC_SYSML.IndividualUsage))
+        return graph
+
+    def from_rdf(self, g, attributes=None):
+        for _ in g.subjects(RDF.type, OSLC_SYSML.IndividualUsage):
+            super().from_rdf(g, attributes)
+
+
+class SysMLPortionUsage(SysMLOccurrenceUsage):
+    """A usage of a temporal portion of an occurrence: a snapshot or a timeslice.
+
+    `portionKind` is carried by the parent (SysMLOccurrenceUsage), which emits it as a URI
+    to the enumeration literal rather than a bare string. This subclass therefore only
+    normalises the value and adds the specific type - emitting the property again would
+    produce two portionKind triples per resource, one in each form.
+    """
+
+    def __init__(self, **kwargs):
+        kind = kwargs.pop('portionKind', None) or kwargs.pop('portion_kind', None)
+        if kind:
+            kwargs['portion_kind'] = _contract_portion_kind(kind)
+        super().__init__(**kwargs)
+
+    def to_rdf(self, graph, base_url=None, attributes=None):
+        super().to_rdf(graph, base_url, attributes)
+
+        identifier = self.identifier
+        if isinstance(identifier, Literal):
+            identifier = identifier.value
+        if base_url and identifier and identifier not in base_url.split('/'):
+            base_url = self.get_absolute_url(base_url, identifier)
+
+        graph.add((URIRef(base_url), RDF.type, OSLC_SYSML.PortionUsage))
+        return graph
+
+    def from_rdf(self, g, attributes=None):
+        for _ in g.subjects(RDF.type, OSLC_SYSML.PortionUsage):
+            super().from_rdf(g, attributes)
+
+    def from_json(self, data, attributes=None):
+        """The API speaks portionKind; the parent model stores portion_kind as a term name."""
+        kind = data.get('portionKind') or data.get('portion_kind')
+        if kind:
+            data = dict(data)
+            data['portion_kind'] = _contract_portion_kind(kind)
+        super().from_json(data, attributes)
+
+    def to_mapped_object(self, attributes=None):
+        result = super().to_mapped_object(attributes)
+        if self.portion_kind:
+            result['portionKind'] = _contract_portion_kind(self.portion_kind)
         return result
