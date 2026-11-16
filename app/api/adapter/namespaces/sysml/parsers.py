@@ -688,3 +688,41 @@ sysml_metadata_usage_parser.add_argument('qualified_name', type=str, required=Fa
 sysml_metadata_usage_parser.add_argument('annotated_element', type=str, action='append',
                                          required=False,
                                          help='identifier of an annotated element')
+
+sysml_transition_usage_parser = reqparse.RequestParser()
+sysml_transition_usage_parser.add_argument('identifier', type=str, required=True,
+                                             help='TransitionUsage identifier')
+sysml_transition_usage_parser.add_argument('title', type=str, required=False)
+sysml_transition_usage_parser.add_argument('description', type=str, required=False)
+sysml_transition_usage_parser.add_argument('element_id', type=str, required=False)
+sysml_transition_usage_parser.add_argument('declared_name', type=str, required=False)
+sysml_transition_usage_parser.add_argument('name', type=str, required=False)
+sysml_transition_usage_parser.add_argument('source', type=str, action='append',
+                                         required=False)
+sysml_transition_usage_parser.add_argument('target', type=str, action='append',
+                                         required=False)
+sysml_transition_usage_parser.add_argument('trigger', type=str, action='append',
+                                         required=False)
+sysml_transition_usage_parser.add_argument('guard', type=str, action='append',
+                                         required=False)
+sysml_transition_usage_parser.add_argument('effect', type=str, action='append',
+                                         required=False)
+
+sysml_target_transition_usage_parser = reqparse.RequestParser()
+sysml_target_transition_usage_parser.add_argument('identifier', type=str, required=True,
+                                             help='TargetTransitionUsage identifier')
+sysml_target_transition_usage_parser.add_argument('title', type=str, required=False)
+sysml_target_transition_usage_parser.add_argument('description', type=str, required=False)
+sysml_target_transition_usage_parser.add_argument('element_id', type=str, required=False)
+sysml_target_transition_usage_parser.add_argument('declared_name', type=str, required=False)
+sysml_target_transition_usage_parser.add_argument('name', type=str, required=False)
+sysml_target_transition_usage_parser.add_argument('source', type=str, action='append',
+                                         required=False)
+sysml_target_transition_usage_parser.add_argument('target', type=str, action='append',
+                                         required=False)
+sysml_target_transition_usage_parser.add_argument('trigger', type=str, action='append',
+                                         required=False)
+sysml_target_transition_usage_parser.add_argument('guard', type=str, action='append',
+                                         required=False)
+sysml_target_transition_usage_parser.add_argument('effect', type=str, action='append',
+                                         required=False)

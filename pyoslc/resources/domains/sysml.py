@@ -13,6 +13,20 @@ logger = logging.getLogger(__name__)
 SYSML_NS = str(OSLC_SYSML)
 
 
+def _as_list(value):
+    if value is None:
+        return []
+    if isinstance(value, (list, tuple, set)):
+        return [str(v) for v in value]
+    return [str(value)]
+
+
+def _as_term(value):
+    """A transition property is an element reference when it looks like a URIRef."""
+    text = str(value)
+    return URIRef(text) if (text.startswith('urn:') or text.startswith('http')) else Literal(text)
+
+
 class SysMLElement(BaseResource):
 
     def __init__(self, about=None, types=None, properties=None,
@@ -5863,3 +5877,89 @@ class SysMLMetadataUsage(SysMLUsage):
         if self.annotated_element:
             result['annotated_element'] = self.annotated_element
         return result
+
+
+class SysMLTransitionUsage(SysMLUsage):
+    """A state machine's edge: what leaves one state and where it lands.
+
+    Parented on Usage rather than on a finer metaclass: these specialisations are all
+    Usages in SysML v2, and I did not read the clause that fixes the exact parent, so
+    claiming one would be invention. The specific rdf:type is what a consumer reads.
+
+    `source` and `target` are the load-bearing properties. A transition without them is a
+    dangling edge, which is why a state machine built from these is traversable at all.
+    """
+
+    _TRANSITION_PROPERTIES = ('source', 'target', 'trigger', 'guard', 'effect')
+
+    def __init__(self, **kwargs):
+        carried = {}
+        for key in self._TRANSITION_PROPERTIES:
+            value = kwargs.pop(key, None)
+            if value is None:
+                value = kwargs.pop(key.capitalize(), None)
+            carried[key] = value
+        super().__init__(**kwargs)
+        self.source = _as_list(carried['source'])
+        self.target = _as_list(carried['target'])
+        self.trigger = _as_list(carried['trigger'])
+        self.guard = _as_list(carried['guard'])
+        self.effect = _as_list(carried['effect'])
+
+    def to_rdf(self, graph, base_url=None, attributes=None):
+        super().to_rdf(graph, base_url, attributes)
+
+        identifier = self.identifier
+        if isinstance(identifier, Literal):
+            identifier = identifier.value
+        if base_url and identifier and identifier not in base_url.split('/'):
+            base_url = self.get_absolute_url(base_url, identifier)
+
+        subject_uri = URIRef(base_url)
+        graph.add((subject_uri, RDF.type, OSLC_SYSML.TransitionUsage))
+        for name in self._TRANSITION_PROPERTIES:
+            predicate = getattr(OSLC_SYSML, name if name != 'source' else 'source')
+            for value in getattr(self, name):
+                graph.add((subject_uri, predicate, _as_term(value)))
+        return graph
+
+    def from_rdf(self, g, attributes=None):
+        for r_ in g.subjects(RDF.type, OSLC_SYSML.TransitionUsage):
+            super().from_rdf(g, attributes)
+            for name in self._TRANSITION_PROPERTIES:
+                collected = getattr(self, name)
+                for o in g.objects(r_, getattr(OSLC_SYSML, name)):
+                    if str(o) not in collected:
+                        collected.append(str(o))
+
+    def from_json(self, data, attributes=None):
+        super().from_json(data, attributes)
+        for name in self._TRANSITION_PROPERTIES:
+            raw = data.get(name) or data.get(name.capitalize())
+            if raw:
+                setattr(self, name, _as_list(raw))
+
+    def to_mapped_object(self, attributes=None):
+        result = super().to_mapped_object(attributes)
+        for name in self._TRANSITION_PROPERTIES:
+            if getattr(self, name):
+                result[name] = getattr(self, name)
+        return result
+
+
+class SysMLTargetTransitionUsage(SysMLTransitionUsage):
+    """A transition whose end is resolved at the owning state machine's level."""
+
+    def to_rdf(self, graph, base_url=None, attributes=None):
+        super().to_rdf(graph, base_url, attributes)
+        identifier = self.identifier
+        if isinstance(identifier, Literal):
+            identifier = identifier.value
+        if base_url and identifier and identifier not in base_url.split('/'):
+            base_url = self.get_absolute_url(base_url, identifier)
+        graph.add((URIRef(base_url), RDF.type, OSLC_SYSML.TargetTransitionUsage))
+        return graph
+
+    def from_rdf(self, g, attributes=None):
+        for _ in g.subjects(RDF.type, OSLC_SYSML.TargetTransitionUsage):
+            super().from_rdf(g, attributes)

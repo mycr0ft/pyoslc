@@ -49,6 +49,8 @@ from pyoslc.resources.domains.sysml import (
     SysMLEnumerationDefinition,
     SysMLEnumerationUsage,
     SysMLFeature,
+    SysMLTransitionUsage,
+    SysMLTargetTransitionUsage,
     SysMLMetadataDefinition,
     SysMLMetadataUsage,
     SysMLFlowDefinition,
@@ -102,6 +104,8 @@ _TYPE_MAP = {
     'SysMLAllocationDefinition': SysMLAllocationDefinition,
     'SysMLAllocationUsage': SysMLAllocationUsage,
     # SysML v2.0 names for the draft names still modelled above
+    'SysMLTransitionUsage': SysMLTransitionUsage,
+    'SysMLTargetTransitionUsage': SysMLTargetTransitionUsage,
     'SysMLMetadataDefinition': SysMLMetadataDefinition,
     'SysMLMetadataUsage': SysMLMetadataUsage,
     'SysMLFlowConnectionDefinition': SysMLFlowDefinition,

@@ -109,6 +109,7 @@ OSLC_SYSML = ClosedNamespace(
         "FlowConnectionDefinition", "FlowConnectionUsage",
         "SuccessionFlowConnectionDefinition", "SuccessionFlowConnectionUsage",
         "ViewRenderingDefinition", "ViewRenderingUsage",
+        "TargetTransitionUsage",
 
         # Classes - Misc
 

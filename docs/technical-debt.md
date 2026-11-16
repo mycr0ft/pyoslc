@@ -12,10 +12,10 @@ classes as the universe of definition/usage types.
 
 | Layer | Count | Note |
 |---|---|---|
-| Resource kinds routed | 69 | path entries 73 (4 are v2.0 aliases); `List` + `Item` per class |
-| Definition/usage types routed | 48 of 74 | 65%; metadata pair added 2026-11-15 |
-| Classes the seeder can populate | 73 | all 69 resource classes plus 4 v2.0 alias names |
-| Resource classes defined | 69 | all routed |
+| Resource kinds routed | 71 | path entries 75 (4 are v2.0 aliases); `List` + `Item` per class |
+| Definition/usage types routed | 50 of 74 | 68%; metadata and transition pairs added 2026-11-15 |
+| Classes the seeder can populate | 75 | all 71 resource classes plus 4 v2.0 alias names |
+| Resource classes defined | 71 | all routed |
 | Vocabulary terms | 529 | all unique |
 
 Two counts look wrong until you know the hierarchy: `/oslc/sysml/namespace` returns every
@@ -37,7 +37,7 @@ understates the damage to a client.
 | ~~Metadata~~ | ~~`MetadataDefinition`, `MetadataUsage`~~ | **DONE 2026-11-15.** Resource classes emitting their own `rdf:type` and `annotatedElement`, routes with POST, seeder keys, and a behavioural test that a metadata usage keeps its type and its annotated element. |
 | Requirement specializations | `SatisfyRequirementUsage`, `VerifyRequirementUsage`, `RequirementConstraintUsage`, `ObjectiveRequirementUsage`, `AssertConstraintUsage` | Satisfy/verify are how v2 records that a requirement is met. A thread cannot express compliance on the model side. |
 | Action/state specializations | `PerformActionUsage`, `PerformedActionUsage`, `StateActionUsage`, `StateAcceptActionUsage`, `StateAssignmentActionUsage`, `StateSendActionUsage`, `EffectBehaviorUsage` | Behaviour is routed as `actionUsage`/`stateUsage` only; specializations degrade to the parent kind. |
-| Transitions | `TransitionUsage`, `TargetTransitionUsage` | State machines lose their edges. |
+| ~~Transitions~~ | ~~`TransitionUsage`, `TargetTransitionUsage`~~ | **DONE 2026-11-15.** Resource classes carrying source, target, trigger, guard and effect; routes with POST; seeder keys; four tests, including one that a non-URI guard stays a literal and one that a target transition keeps both types. |
 | Individuals and portions | `IndividualDefinition`, `IndividualUsage`, `PortionUsage` | Individual occurrences and temporal portions unsupported. |
 | Interaction | `InteractionDefinition`, `InteractionUsage` | Unsupported. |
 | Views | `ViewRenderingUsage` | Rendering is routed under the older name. |
@@ -92,8 +92,13 @@ Each with the acceptance check that says it is done. Status as of 2026-11-15.
    `tests/unit/test_sysml_metadata.py`: a metadata usage created through the API is served
    with `rdf:type` MetadataUsage and its annotated element, so it no longer degrades to
    generic `Usage` and an annotation can no longer lose what it annotates.
-3. **`TransitionUsage` / `TargetTransitionUsage`.** Acceptance: a state machine's
-   transitions appear as relationships with source and target.
+3. ~~**`TransitionUsage` / `TargetTransitionUsage`**~~ — **DONE.** `SysMLTransitionUsage`
+   with source, target, trigger, guard and effect (URIRefs when they look like element
+   references, literals otherwise, so a guard expression survives), `SysMLTargetTransitionUsage`
+   keeping both types; routes, request models, parsers, seeder keys. Parented on `Usage`,
+   not on a finer metaclass: the exact parent was not read out of the specification, and
+   guessing it would be invention. Acceptance met and pinned by
+   `tests/unit/test_sysml_transitions.py`.
 4. **`SatisfyRequirementUsage` / `VerifyRequirementUsage` /
    `RequirementConstraintUsage`.** Acceptance: a satisfy relationship resolves to the
    requirement and the element that satisfies it.
@@ -102,8 +107,13 @@ Each with the acceptance check that says it is done. Status as of 2026-11-15.
    GET/DELETE), path-map entries, registration. POST withheld: no request model exists,
    and inventing one would be debt of a different kind. Note the collections are large by
    construction (Namespace is a supertype of everything).
-7. **`PUT` on all kinds, or document append-only as the contract.** Acceptance: either
-   the verb matrix is uniform, or the README says why it is not.
+7. ~~**`PUT` on all kinds, or document append-only as the contract**~~ — **DONE**, by
+   documentation. `docs/sysml-domain-contract.md` states the append-only position, why
+   editing an assertion destroys the evidence it carries, and that PUT on anything other
+   than `element` and `relationship` returning 405 is deliberate. Pinned by
+   `tests/unit/test_sysml_verbs.py`: every kind readable, PUT set exactly those two kinds,
+   POST exempt set exactly `namespace` and `type`, and no creatable kind without DELETE.
+   Implementing PUT on 71 kinds was rejected as new debt wearing the costume of old debt.
 8. ~~**De-duplicate the 5 vocabulary terms**~~ — **DONE.** `StateUsage`, `FlowUsage`,
    `ownedEnumeration`, `stateDefinition`, `viewDefinition` each appeared twice; 528 terms
    became 523 unique, then 529 with the v2.0 additions. All 529 unique.

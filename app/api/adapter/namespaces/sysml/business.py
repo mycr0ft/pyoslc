@@ -40,6 +40,8 @@ from pyoslc.resources.domains.sysml import (
     SysMLBindingConnectorAsUsage,
     SysMLMetadataDefinition,
     SysMLMetadataUsage,
+    SysMLTransitionUsage,
+    SysMLTargetTransitionUsage,
 )
 
 
@@ -392,3 +394,11 @@ def create_sysml_metadata_definition(data):
 
 def create_sysml_metadata_usage(data):
     return _create_sysml_resource(SysMLMetadataUsage, data)
+
+
+def create_sysml_transition_usage(data):
+    return _create_sysml_resource(SysMLTransitionUsage, data)
+
+
+def create_sysml_target_transition_usage(data):
+    return _create_sysml_resource(SysMLTargetTransitionUsage, data)

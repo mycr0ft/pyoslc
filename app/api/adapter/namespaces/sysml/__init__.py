@@ -131,6 +131,10 @@ from app.api.adapter.namespaces.sysml.routes import (
     SysMLSuccessionAsUsageItem,
     SysMLBindingConnectorAsUsageList,
     SysMLBindingConnectorAsUsageItem,
+    SysMLTransitionUsageList,
+    SysMLTransitionUsageItem,
+    SysMLTargetTransitionUsageList,
+    SysMLTargetTransitionUsageItem,
     SysMLMetadataDefinitionList,
     SysMLMetadataDefinitionItem,
     SysMLMetadataUsageList,
@@ -273,6 +277,10 @@ sysml_ns.add_resource(SysMLSuccessionAsUsageList, "/successionAsUsage")
 sysml_ns.add_resource(SysMLSuccessionAsUsageItem, "/successionAsUsage/<string:id>")
 sysml_ns.add_resource(SysMLBindingConnectorAsUsageList, "/bindingConnectorAsUsage")
 sysml_ns.add_resource(SysMLBindingConnectorAsUsageItem, "/bindingConnectorAsUsage/<string:id>")
+sysml_ns.add_resource(SysMLTransitionUsageList, "/transitionUsage")
+sysml_ns.add_resource(SysMLTransitionUsageItem, "/transitionUsage/<string:id>")
+sysml_ns.add_resource(SysMLTargetTransitionUsageList, "/targetTransitionUsage")
+sysml_ns.add_resource(SysMLTargetTransitionUsageItem, "/targetTransitionUsage/<string:id>")
 sysml_ns.add_resource(SysMLMetadataDefinitionList, "/metadataDefinition")
 sysml_ns.add_resource(SysMLMetadataDefinitionItem, "/metadataDefinition/<string:id>")
 sysml_ns.add_resource(SysMLMetadataUsageList, "/metadataUsage")

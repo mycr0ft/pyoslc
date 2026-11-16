@@ -335,3 +335,15 @@ sysml_metadata_definition = api.inherit('SysML MetadataDefinition',
 sysml_metadata_usage = api.inherit('SysML MetadataUsage', sysml_usage, {
     'annotated_element': fields.List(fields.String),
 })
+
+
+sysml_transition_usage = api.inherit('SysML TransitionUsage', sysml_usage, {
+    'source': fields.List(fields.String),
+    'target': fields.List(fields.String),
+    'trigger': fields.List(fields.String),
+    'guard': fields.List(fields.String),
+    'effect': fields.List(fields.String),
+})
+
+sysml_target_transition_usage = api.inherit('SysML TargetTransitionUsage',
+                                           sysml_transition_usage, {})
